@@ -83,31 +83,42 @@ class FloatWindow(private val context: Context) {
         if (resourceId > 0) {
             statusBarHeight = context.resources.getDimensionPixelSize(resourceId)
         }
-        val lastX = AtomicInteger()
-        val lastY = AtomicInteger()
+        var lastRawX = 0f
+        var lastRawY = 0f
 
         //拖动监听
         touchLayout.setOnTouchListener { _, event ->
-            val action = event.action
-            val mWidth: Int = getRealScreenSize(context).x
-            val mHeight: Int = getRealScreenSize(context).y
-            when (action) {
+            when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    lastX.set(event.x.toInt())
-                    lastY.set(event.y.toInt())
+                    // 记录手指按下时的绝对坐标
+                    lastRawX = event.rawX
+                    lastRawY = event.rawY
                 }
-                //TODO：旋转后位置计算不正确（Y）
-                MotionEvent.ACTION_MOVE -> if (mWidth > mHeight) {
-                    params.x = event.rawX.toInt() - lastX.get() - statusBarHeight
-                    params.y = event.rawY.toInt() - lastY.get() - statusBarHeight * 2
-                    windowManager.updateViewLayout(touchLayout, params)
-                } else {
-                    params.x = event.rawX.toInt() - lastX.get()
-                    params.y = event.rawY.toInt()
-                    windowManager.updateViewLayout(touchLayout, params)
+                MotionEvent.ACTION_MOVE -> {
+                    // 1. 计算本次移动的增量
+                    val dx = event.rawX - lastRawX
+                    val dy = event.rawY - lastRawY
+
+                    // 2. 将增量应用到布局参数中
+                    params.x += dx.toInt()
+                    params.y += dy.toInt()
+
+                    // 3. 边界检查（可选）：防止悬浮窗移出屏幕
+                     val displayMetrics = context.resources.displayMetrics
+                     params.x = params.x.coerceIn(0, displayMetrics.widthPixels)
+                     params.y = params.y.coerceIn(0, displayMetrics.heightPixels)
+
+                    // 4. 更新悬浮窗位置
+                    windowManager.updateViewLayout(floatingView, params)
+
+                    // 5. 重要：更新上一次的坐标，为下一次 MOVE 做准备
+                    lastRawX = event.rawX
+                    lastRawY = event.rawY
                 }
             }
-            false
+            // 注意：如果需要响应 ClickListener，这里返回 false；
+            // 如果只想处理拖动且不希望事件传递，返回 true。
+            true
         }
     }
 
