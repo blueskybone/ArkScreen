@@ -82,8 +82,9 @@ abstract class BaseNextWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val accountList = accounts.observeSkAcc().first()
-                val current = accounts.observeCurrentSkAcc().first()
+                val (accountList, current) = com.blueskybone.arkscreen.platform.widget.readWidgetAccounts {
+                    accounts.observeSkAcc().first() to accounts.observeCurrentSkAcc().first()
+                }
                 appWidgetIds.forEach { appWidgetId ->
                     if (appWidgetManager.getAppWidgetInfo(appWidgetId) == null) return@forEach
                     val config = configs.load(appWidgetId)
@@ -217,7 +218,7 @@ abstract class BaseNextWidgetProvider : AppWidgetProvider() {
     protected fun primaryText(context: Context, item: WidgetInfoItem): String =
         item.value?.takeIf(String::isNotBlank)
             ?: item.restTime?.takeIf(String::isNotBlank)
-            ?: context.getString(R.string.widget_no_data)
+            ?: context.getString(R.string.status_no_data)
 
     protected fun refreshStatusText(context: Context, data: NextWidgetRenderData): String {
         val time = if (data.lastRefreshTs > 0L) {
