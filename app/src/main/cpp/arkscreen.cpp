@@ -27,6 +27,9 @@ Java_com_blueskybone_arkscreen_platform_recruit_ocr_ImageProcessor_getTagText(JN
                                                                          jobject jBitmap,
                                                                          jstring jDataPath,
                                                                          jint jNum) {
+    if (!jBitmap || !jDataPath || jNum < 0) return env->NewStringUTF("WRONG,invalid input");
+    const char *filePath = nullptr;
+    FILE *fp = nullptr;
     int result;
     string bitmapReadErr;
     AndroidBitmapInfo sourceInfo;
@@ -66,12 +69,16 @@ Java_com_blueskybone_arkscreen_platform_recruit_ocr_ImageProcessor_getTagText(JN
         }
 
         jboolean *isCopy = nullptr;
-        const char *filePath = (*env).GetStringUTFChars(jDataPath, isCopy);
-        FILE *fp;
+        filePath = (*env).GetStringUTFChars(jDataPath, isCopy);
+        if (!filePath) {
+            AndroidBitmap_unlockPixels(env, jBitmap);
+            return nullptr;
+        }
         if (!(fp = fopen(filePath, "rb"))) {
             AndroidBitmap_unlockPixels(env, jBitmap);
             pixelsLocked = false;
             (*env).ReleaseStringUTFChars(jDataPath, filePath);
+            filePath = nullptr;
             return env->NewStringUTF("WRONG,open OCR asset failed");
         } else {
             // TODO：后续统一 JNI 识别结果格式。
@@ -97,14 +104,18 @@ Java_com_blueskybone_arkscreen_platform_recruit_ocr_ImageProcessor_getTagText(JN
             }
             bitmap.release();
             fclose(fp);
+            fp = nullptr;
             AndroidBitmap_unlockPixels(env, jBitmap);
             pixelsLocked = false;
             std::string result_str = result_tag_all;
             result_str.pop_back();
             (*env).ReleaseStringUTFChars(jDataPath, filePath);
+            filePath = nullptr;
             return env->NewStringUTF(result_str.c_str());
         }
     }catch (...){
+        if (fp) fclose(fp);
+        if (filePath) env->ReleaseStringUTFChars(jDataPath, filePath);
         if (pixelsLocked) {
             AndroidBitmap_unlockPixels(env, jBitmap);
         }
