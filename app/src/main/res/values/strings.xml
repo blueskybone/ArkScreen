@@ -546,7 +546,9 @@
     <string name="font_size">字体大小</string>
     <string name="more_general_settings">常规</string>
     <string name="notify_permission">通知权限</string>
-    <string name="notify_permission_detail">部分机型截图需要通知权限</string>
+    <string name="notify_permission_recruit_detail">部分机型截图时需要开启</string>
+    <string name="notify_permission_attendance_detail">用于显示签到进度和结果</string>
+    <string name="notify_permission_recovery_detail">用于推送提醒通知</string>
     <string name="open_auto_start_failed">无法打开自启动设置页面</string>
     <string name="open_auto_start_manually">请手动在设置中找到自启动设置</string>
     <string name="open_auto_start_settings">允许应用自启动</string>
@@ -566,12 +568,12 @@
     <string name="theme_light">浅色</string>
     <string name="theme_system">跟随系统</string>
     <string name="turn_off_battery_optimization">关闭电池优化</string>
-    <string name="turn_off_battery_optimization_detail">自动刷新需关闭电池优化</string>
+    <string name="turn_off_battery_optimization_detail">增加自动刷新进程存活率</string>
 
     <!-- 更新、日志与关于 -->
     <string name="about">关于</string>
     <string name="about_community">QQ交流群</string>
-    <string name="about_data_description">账号登录信息与游戏数据缓存在本机保存，用于登录、展示数据及桌面组件。同步数据、加载官方动态和检查更新需要联网。\n\n通知权限用于恢复提醒和下载通知；悬浮窗及屏幕截图相关权限用于快速公招。相关功能需要时再授予权限。\n\n反馈诊断信息包含版本、设备型号、屏幕与窗口尺寸、显示缩放及系统栏安全区信息。日志请在“更多 → 日志”中查看，分享前确认其中内容。</string>
+    <string name="about_data_description">账号登录信息与游戏数据缓存在本机保存，用于登录、展示数据及桌面组件。同步数据、加载官方动态和检查更新需要联网。\n\n通知权限用于恢复提醒和下载通知；悬浮窗及屏幕截图相关权限用于快速公招。相关功能需要时再授予权限。</string>
     <string name="about_data_info">数据权限与说明</string>
     <string name="about_diagnostics">复制设备信息</string>
     <string name="about_diagnostics_screen">屏幕尺寸（最大窗口）：%1$d × %2$d px</string>
