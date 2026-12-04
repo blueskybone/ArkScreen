@@ -37,15 +37,6 @@
             layout="@layout/preference" />
 
 
-        <!--        <androidx.appcompat.widget.SwitchCompat-->
-        <!--            android:id="@+id/ShowHomeAnnounce"-->
-        <!--            style="@style/SwitchPreference"-->
-        <!--            android:text="@string/show_home_announce" />-->
-
-        <!--        <androidx.appcompat.widget.SwitchCompat-->
-        <!--            android:id="@+id/AutoUpdateApp"-->
-        <!--            style="@style/SwitchPreference"-->
-        <!--            android:text="@string/auto_check_update" />-->
         <include
             android:id="@+id/ShowHomeAnnounce"
             layout="@layout/preference_switch" />
@@ -95,19 +86,9 @@
             android:layout_marginTop="16dp"
             android:text="@string/logs_option" />
 
-        <TextView
+        <include
             android:id="@+id/CheckLogs"
-            style="@style/Preference"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/check_logs" />
-
-        <TextView
-            android:id="@+id/CleanLogs"
-            style="@style/Preference"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/clean_logs" />
+            layout="@layout/preference" />
 
         <View
             android:layout_width="match_parent"
@@ -121,34 +102,21 @@
             android:layout_marginTop="16dp"
             android:text="@string/others" />
 
-        <TextView
+        <include
             android:id="@+id/OpenSourceLicense"
-            style="@style/Preference"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/open_license" />
+            layout="@layout/preference" />
 
-        <TextView
+        <include
             android:id="@+id/FeedBack"
-            style="@style/Preference"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/send_feedback" />
+            layout="@layout/preference" />
 
-        <TextView
+        <include
             android:id="@+id/Manual"
-            style="@style/Preference"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/manual"
-            android:visibility="gone" />
+            layout="@layout/preference_icon" />
 
-        <TextView
+        <include
             android:id="@+id/Donate"
-            style="@style/Preference"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/donate" />
+            layout="@layout/preference" />
 
 
     </LinearLayout>

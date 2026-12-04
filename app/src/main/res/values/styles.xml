@@ -20,6 +20,13 @@
 
         <item name="chipBackgroundColor">@color/cyan_trans</item>
     </style>
+
+    <style name="AppTheme.Endfield" parent="AppTheme">
+        <item name="colorPrimary">@color/endfield_on_surface_accent</item>
+        <item name="colorPrimaryDark">@color/endfield_primary_dark</item>
+        <item name="colorSecondary">@color/endfield_primary</item>
+        <item name="colorOnPrimary">@color/grey_900</item>
+    </style>
     
     <style name="TextAppearance.Headline4" parent="TextAppearance.MaterialComponents.Headline4">
         <item name="android:textStyle">bold</item>
@@ -32,23 +39,52 @@
     </style>
 
     <style name="TextView.Headline" parent="TextAppearance.MaterialComponents.Headline6">
-        <item name="android:textSize">34sp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:paddingTop">32dp</item>
-        <item name="android:paddingBottom">32dp</item>
-    </style>
-
-    <style name="TextView.Headline2" parent="TextAppearance.MaterialComponents.Headline6">
-        <item name="android:textSize">20sp</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingStart">@dimen/page_horizontal_spacing</item>
+        <item name="android:paddingEnd">@dimen/page_horizontal_spacing</item>
+        <item name="android:paddingTop">24dp</item>
+        <item name="android:paddingBottom">20dp</item>
     </style>
 
     <style name="TextView.Headline3" parent="TextAppearance.MaterialComponents.Headline6">
         <item name="android:textSize">16sp</item>
     </style>
 
-    <style name="RoundedRectangle" parent="ShapeAppearance.MaterialComponents.SmallComponent">
-        <item name="cornerSize">16dp</item>
+    <style name="Widget.ArkScreen.InlineHint" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:background">@drawable/bg_inline_chip</item>
+        <item name="android:backgroundTint">@color/inline_chip_background</item>
+        <item name="android:textColor">@color/inline_chip_text</item>
+        <item name="android:paddingStart">7dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.ArkScreen.InlineAction" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="backgroundTint">@color/inline_chip_background</item>
+        <item name="android:textColor">@color/inline_chip_text</item>
+        <item name="cornerRadius">7dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+
+    <style name="Widget.ArkScreen.MetadataLabel" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">18dp</item>
+        <item name="android:background">@drawable/bg_asset_stat_chip</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:textColor">@color/on_sec_con</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="PopupDownAnim" parent="android:Animation">
@@ -59,33 +95,16 @@
     <style name="CardViewContent" parent="Widget.MaterialComponents.CardView">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">16dp</item>
-        <item name="android:layout_marginStart">16dp</item>
-        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginTop">@dimen/card_vertical_spacing</item>
+        <item name="android:layout_marginStart">@dimen/page_horizontal_spacing</item>
+        <item name="android:layout_marginEnd">@dimen/page_horizontal_spacing</item>
         <item name="cardCornerRadius">15dp</item>
         <item name="cardElevation">0dp</item>
 <!--        <item name="cardBackgroundColor">?attr/android:colorBackground</item>-->
         <item name="cardBackgroundColor">@color/white</item>
         <item name="strokeWidth">1dp</item>
-<!--        <item name="strokeColor">@color/grey_300</item>-->
     </style>
 
-
-    <style name="SwitchPreference">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:padding">16dp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textAppearance">@style/PreferenceTitle</item>
-    </style>
-
-    <style name="TextView.Clickable.Dialog">
-        <item name="android:paddingStart">24dp</item>
-        <item name="android:paddingEnd">24dp</item>
-        <item name="android:paddingTop">16dp</item>
-        <item name="android:paddingBottom">16dp</item>
-        <item name="android:textAppearance">?attr/textAppearanceBody2</item>
-    </style>
 
     <style name="TextAppearance.Subtitle2" parent="TextAppearance.MaterialComponents.Subtitle2">
         <item name="android:textColor">?attr/colorPrimary</item>
@@ -110,9 +129,9 @@
     </style>
 
     <style name="PreferenceHeader" parent="Widget.AppCompat.TextView">
-        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingEnd">@dimen/page_horizontal_spacing</item>
         <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingStart">@dimen/page_horizontal_spacing</item>
         <item name="android:paddingBottom">4dp</item>
         <item name="android:textAppearance">?attr/textAppearanceSubtitle2</item>
     </style>
@@ -121,27 +140,6 @@
         <item name="android:padding">16dp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textAppearance">@style/PreferenceTitle</item>
-    </style>
-
-    <style name="TextHeadToolBar" parent="TextAppearance.MaterialComponents.Headline3">
-        <item name="android:textStyle">bold</item>
-        <item name="android:color">?attr/colorControlNormal</item>
-        <item name="android:textAppearance">?attr/textAppearanceHeadline3</item>
-    </style>
-
-    <style name="TextInfo" parent="TextAppearance.MaterialComponents.Subtitle1">
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">8dp</item>
-    </style>
-
-
-    <style name="CardViewTheme" parent="Widget.MaterialComponents.CardView">
-        <item name="cardBackgroundColor">@color/transparent</item>
-        <item name="cardCornerRadius">0dp</item>
-        <item name="android:foreground">?android:attr/selectableItemBackground</item>
-        <item name="cardElevation">0dp</item>
     </style>
 
     <style name="RoundedImageView">
@@ -164,23 +162,6 @@
     </style>
 
 
-    <style name="Chip.Choice" parent="Widget.MaterialComponents.Chip.Choice">
-        <item name="android:layout_margin">5dp</item>
-        <item name="android:stateListAnimator">@null</item>
-        <item name="android:textColor">?attr/colorPrimary</item>
-        <item name="ensureMinTouchTargetSize">false</item>
-    </style>
-
-    <style name="Chip.Normal" parent="Widget.MaterialComponents.Chip.Choice">
-        <item name="android:layout_margin">5dp</item>
-        <item name="android:stateListAnimator">@null</item>
-        <item name="android:textColor">?attr/colorPrimary</item>
-        <item name="chipStrokeWidth">1dp</item>
-        <item name="chipStrokeColor">?attr/colorPrimary</item>
-        <item name="chipBackgroundColor">?attr/colorBackgroundFloating</item>
-        <item name="ensureMinTouchTargetSize">false</item>
-    </style>
-
     <style name="CardViewChip" parent="Widget.MaterialComponents.CardView">
         <item name="cardBackgroundColor">@color/white</item>
         <item name="android:layout_width">match_parent</item>
@@ -188,10 +169,6 @@
         <item name="cardCornerRadius">5dp</item>
         <item name="android:layout_margin">5dp</item>
         <item name="cardElevation">0dp</item>
-    </style>
-
-    <style name="TitleText">
-        <item name="android:textColor">@color/black</item>
     </style>
 
     <style name="BottomNavigationViewStyle" parent="Widget.MaterialComponents.BottomNavigationView">
@@ -218,122 +195,183 @@
         <item name="textEndPadding">4dp</item>
     </style>
 
-
 <!--    <style name="Theme.ChipOverlayError" parent="Theme.Material3.DayNight.NoActionBar">-->
-<!--        <item name="colorOnSurface">@color/on_error</item>-->
-<!--        <item name="colorOutline">@color/error_con</item>-->
-<!--        <item name="colorSurface">@color/error_con</item>-->
 <!--    </style>-->
 
 <!--    <style name="Widget.MyApp.Chip.Error" parent="Widget.Material3.Chip.Assist">-->
 <!--        <item name="android:theme">@style/Theme.ChipOverlayError</item>-->
 <!--    </style>-->
 
-    <style name="Theme.ChipOverlaySuggestion" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorOnSurface">@color/on_sec_con</item>
-        <item name="colorOutline">@color/sec_con</item>
-        <item name="colorSurface">@color/sec_con</item>
-        <item name="chipIconTint">@color/on_sec_con</item>
+    <!-- Compact actions displayed beside section headers. -->
+    <style name="Widget.ArkScreen.SectionAction" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:minHeight">36dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">13sp</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">5dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
     </style>
 
-    <style name="Widget.MyApp.Chip.Suggestion" parent="Widget.Material3.Chip.Assist">
-        <item name="android:theme">@style/Theme.ChipOverlaySuggestion</item>
-        <item name="chipStartPadding">4dp</item>
-        <item name="chipEndPadding">4dp</item>
-        <item name="textStartPadding">4dp</item>
-        <item name="textEndPadding">4dp</item>
+    <style name="Widget.ArkScreen.SectionAction.Tonal">
+        <item name="android:textColor">@color/on_sec_con</item>
+        <item name="backgroundTint">@color/sec_con</item>
+        <item name="iconTint">@color/on_sec_con</item>
+    </style>
+
+    <style name="Widget.ArkScreen.SectionAction.Outlined" parent="Widget.ArkScreen.SectionAction">
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="strokeColor">?attr/colorPrimary</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.ArkScreen.EmptyIllustration" parent="">
+        <item name="android:layout_width">@dimen/empty_illustration_size</item>
+        <item name="android:layout_height">@dimen/empty_illustration_size</item>
+        <item name="android:contentDescription">@null</item>
+    </style>
+
+    <style name="Widget.ArkScreen.EmptyTitle" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.ArkScreen.EmptySummary" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <style name="Widget.ArkScreen.EmptyAction" parent="Widget.ArkScreen.SectionAction.Tonal">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginTop">16dp</item>
+    </style>
+
+    <style name="Widget.ArkScreen.StatusChip" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">@drawable/bg_asset_stat_chip</item>
+    </style>
+
+    <style name="Widget.ArkScreen.TableHeaderText" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textColor">@color/on_sec_con</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+    <style name="Widget.ArkScreen.AssetStatCell" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Widget.ArkScreen.AssetStatValue" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.ArkScreen.AssetStatChip" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_asset_stat_chip</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/on_sec_con</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.ArkScreen.MetadataChip" parent="Widget.MyApp.Chip.Assist">
+        <item name="android:minHeight">28dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="chipCornerRadius">14dp</item>
+        <item name="chipMinHeight">28dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">8dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="textStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+    </style>
+
+    <style name="Widget.ArkScreen.MetadataChip.Primary" parent="Widget.ArkScreen.MetadataChip">
+        <item name="android:textColor">@color/tool_recruit_icon</item>
+        <item name="chipBackgroundColor">@color/tool_recruit_container</item>
+    </style>
+
+    <style name="Widget.ArkScreen.MetadataChip.Neutral" parent="Widget.ArkScreen.MetadataChip">
+        <item name="android:textColor">@color/recruit_metadata_chip_text</item>
+        <item name="chipBackgroundColor">@color/recruit_metadata_chip_background</item>
     </style>
 
 
-    <style name="Theme.ChipOverlayRare6" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="chipStyle">@style/Widget.MyApp.Chip.Rare6</item>
-        <item name="colorOnSurface">@color/rare_6_line</item>
-        <item name="colorOutline">@color/rare_6_line</item>
-        <item name="colorSurface">@color/rare_6_surface</item>
+    <style name="WidgetDenseSummaryText">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">-1dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">#FFC8CBD2</item>
+        <item name="android:textSize">9sp</item>
     </style>
 
-    <style name="Widget.MyApp.Chip.Rare6" parent="Widget.Material3.Chip.Assist">
-        <item name="android:theme">@style/Theme.ChipOverlayRare6</item>
-        <item name="chipStartPadding">4dp</item>
-        <item name="chipEndPadding">4dp</item>
-        <item name="textStartPadding">4dp</item>
-        <item name="textEndPadding">4dp</item>
+    <style name="WidgetDensePrimaryText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">-1dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Theme.ChipOverlayRare5" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="chipStyle">@style/Widget.MyApp.Chip.Rare5</item>
-        <item name="colorOnSurface">@color/rare_5_line</item>
-        <item name="colorOutline">@color/rare_5_line</item>
-        <item name="colorSurface">@color/rare_5_surface</item>
+    <style name="WidgetDenseDetailText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">-1dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">#FFB8BBC3</item>
+        <item name="android:textSize">9sp</item>
     </style>
 
-    <style name="Widget.MyApp.Chip.Rare5" parent="Widget.Material3.Chip.Assist">
-        <item name="android:theme">@style/Theme.ChipOverlayRare5</item>
-        <item name="chipStartPadding">4dp</item>
-        <item name="chipEndPadding">4dp</item>
-        <item name="textStartPadding">4dp</item>
-        <item name="textEndPadding">4dp</item>
+    <style name="WidgetDenseFooterText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">-1dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">#FFB8BBC3</item>
+        <item name="android:textSize">9sp</item>
     </style>
 
-    <style name="Theme.ChipOverlayRare4" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="chipStyle">@style/Widget.MyApp.Chip.Rare4</item>
-        <item name="colorOnSurface">@color/rare_4_line</item>
-        <item name="colorOutline">@color/rare_4_line</item>
-        <item name="colorSurface">@color/rare_4_surface</item>
-    </style>
-
-    <style name="Widget.MyApp.Chip.Rare4" parent="Widget.Material3.Chip.Assist">
-        <item name="android:theme">@style/Theme.ChipOverlayRare4</item>
-        <item name="chipStartPadding">4dp</item>
-        <item name="chipEndPadding">4dp</item>
-        <item name="textStartPadding">4dp</item>
-        <item name="textEndPadding">4dp</item>
-    </style>
-
-    <style name="Theme.ChipOverlayRare3" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="chipStyle">@style/Widget.MyApp.Chip.Rare3</item>
-
-        <item name="colorOnSurface">@color/rare_3_line</item>
-        <item name="colorOutline">@color/rare_3_line</item>
-        <item name="colorSurface">@color/rare_3_surface</item>
-    </style>
-
-    <style name="Widget.MyApp.Chip.Rare3" parent="Widget.Material3.Chip.Assist">
-        <item name="android:theme">@style/Theme.ChipOverlayRare3</item>
-        <item name="chipStartPadding">4dp</item>
-        <item name="chipEndPadding">4dp</item>
-        <item name="textStartPadding">4dp</item>
-        <item name="textEndPadding">4dp</item>
-    </style>
-
-
-    <style name="Theme.ChipOverlayRare2" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="chipStyle">@style/Widget.MyApp.Chip.Rare2</item>
-        <item name="colorOnSurface">@color/rare_2_line</item>
-        <item name="colorOutline">@color/rare_2_line</item>
-        <item name="colorSurface">@color/rare_2_surface</item>
-    </style>
-
-    <style name="Widget.MyApp.Chip.Rare2" parent="Widget.Material3.Chip.Assist">
-        <item name="android:theme">@style/Theme.ChipOverlayRare2</item>
-        <item name="chipStartPadding">4dp</item>
-        <item name="chipEndPadding">4dp</item>
-        <item name="textStartPadding">4dp</item>
-        <item name="textEndPadding">4dp</item>
-    </style>
-
-    <style name="Theme.ChipOverlayRare1" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="chipStyle">@style/Widget.MyApp.Chip.Rare1</item>
-        <item name="colorOnSurface">@color/rare_1_line</item>
-        <item name="colorOutline">@color/rare_1_line</item>
-        <item name="colorSurface">@color/rare_1_surface</item>
-    </style>
-
-    <style name="Widget.MyApp.Chip.Rare1" parent="Widget.Material3.Chip.Assist">
-        <item name="android:theme">@style/Theme.ChipOverlayRare1</item>
-        <item name="chipStartPadding">4dp</item>
-        <item name="chipEndPadding">4dp</item>
-        <item name="textStartPadding">4dp</item>
-        <item name="textEndPadding">4dp</item>
-    </style>
 </resources>
