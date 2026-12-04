@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <android/bitmap.h>
 #include <vector>
+#include <algorithm>
 #include "core.h"
 
 using namespace std;
@@ -66,6 +67,32 @@ Java_com_blueskybone_arkscreen_platform_recruit_ocr_ImageProcessor_getTagText(JN
             pixelsLocked = false;
             string getTagsWrong = "NONE,rect_count=" + to_string(rectList.size());
             return env->NewStringUTF(getTagsWrong.c_str());
+        }
+
+        // Group by center Y before sorting each row by center X. Using a fixed
+        // row anchor avoids a non-transitive, tolerance-based sort comparator.
+        const auto centerY = [](const arkscreen::Rect &rect) {
+            return static_cast<double>(rect.y) + rect.height / 2.0;
+        };
+        std::sort(rectList.begin(), rectList.end(), [&](const arkscreen::Rect &a,
+                                                       const arkscreen::Rect &b) {
+            return centerY(a) < centerY(b);
+        });
+        for (size_t rowStart = 0; rowStart < rectList.size();) {
+            const double rowCenter = centerY(rectList[rowStart]);
+            const double rowHeight = rectList[rowStart].height;
+            size_t rowEnd = rowStart + 1;
+            while (rowEnd < rectList.size() &&
+                   centerY(rectList[rowEnd]) - rowCenter <=
+                           std::min(rowHeight, static_cast<double>(rectList[rowEnd].height)) / 2.0) {
+                ++rowEnd;
+            }
+            std::stable_sort(rectList.begin() + rowStart, rectList.begin() + rowEnd,
+                             [](const arkscreen::Rect &a, const arkscreen::Rect &b) {
+                return static_cast<double>(a.x) + a.width / 2.0 <
+                       static_cast<double>(b.x) + b.width / 2.0;
+            });
+            rowStart = rowEnd;
         }
 
         jboolean *isCopy = nullptr;
