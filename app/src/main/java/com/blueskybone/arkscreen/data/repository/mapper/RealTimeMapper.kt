@@ -244,6 +244,7 @@ object RealTimeMapper {
             var unable = 0
             var complete = 0
             var maxFinishTs = -1L
+            val pendingFinishTimes = mutableListOf<Long>()
 
             recruitNode.forEach { node ->
                 when (node.state) {
@@ -252,6 +253,7 @@ object RealTimeMapper {
                     2 -> {
                         node.finishTs?.let { finishTs ->
                             if (finishTs < currentTs) complete++
+                            else pendingFinishTimes.add(finishTs)
                             maxFinishTs = maxFinishTs.coerceAtLeast(finishTs)
                         }
                     }
@@ -260,6 +262,7 @@ object RealTimeMapper {
 
             max = 4 - unable
             this.complete = complete
+            pendingCompleteTimes = pendingFinishTimes.distinct().sorted()
 
             if (maxFinishTs == -1L || maxFinishTs < currentTs) {
                 remainSecs = -1
@@ -433,7 +436,8 @@ object RealTimeMapper {
             val laborRemain = labor.remainSecs - (currentTs - labor.lastUpdateTime)
 
             current = if (labor.remainSecs <= 0L) {
-                labor.value.coerceIn(0, max)
+                // 回满后 value 仍可能是上次更新时的数量；零剩余时间表示已满。
+                max
             } else {
                 ((currentTs - labor.lastUpdateTime) * (max - labor.value) /
                         labor.remainSecs + labor.value).toInt().coerceIn(0, max)

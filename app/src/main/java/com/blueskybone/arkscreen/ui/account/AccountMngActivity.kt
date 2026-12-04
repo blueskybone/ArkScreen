@@ -35,7 +35,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
  */
 class AccountMngActivity : AppCompatActivity() {
 
-    private val model: AccountModel by viewModel()
+    private val model: AccountViewModel by viewModel()
     private lateinit var binding: ActivityAccountMngBinding
     private lateinit var dialogHelper: AccountDialogHelper
 
@@ -47,6 +47,7 @@ class AccountMngActivity : AppCompatActivity() {
     private lateinit var gcLoginLauncher: ActivityResultLauncher<Intent>
 
     private var loadingDialog: AlertDialog? = null
+    private var loadingMessageView: com.blueskybone.arkscreen.ui.common.view.StarterLoadingView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,21 +132,25 @@ class AccountMngActivity : AppCompatActivity() {
                 .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
                 .collect { status ->
                     // 这里建议直接控制显隐
-                    toggleLoading(status is UiStatus.Loading)
+                    toggleLoading(status is UiStatus.Loading, (status as? UiStatus.Loading)?.message)
                 }
         }
     }
 
-    private fun toggleLoading(isOperating: Boolean) {
+    private fun toggleLoading(isOperating: Boolean, message: String?) {
         binding.AddAccountSk.isEnabled = !isOperating
         binding.AddAccountGc.isEnabled = !isOperating
         if (isOperating) {
             if (loadingDialog == null) {
+                val loading = layoutInflater.inflate(R.layout.dialog_loading, null) as
+                    com.blueskybone.arkscreen.ui.common.view.StarterLoadingView
+                loadingMessageView = loading
                 loadingDialog = MaterialAlertDialogBuilder(this)
-                    .setView(R.layout.dialog_operation_loading)
+                    .setView(loading)
                     .setCancelable(false)
                     .create()
             }
+            loadingMessageView?.setMessage(message?.takeIf { it.isNotBlank() } ?: getString(R.string.operation_in_progress))
             if (loadingDialog?.isShowing == false) {
                 loadingDialog?.show()
             }
@@ -248,14 +253,6 @@ class AccountMngActivity : AppCompatActivity() {
         binding.AddAccountGc.setDebouncedClickListener {
             showAddAccountMenu(AccountType.GC)
         }
-
-        binding.SkInfo.setOnClickListener {
-            dialogHelper.showInfoDialog(R.string.account_info, R.string.sk_account_info)
-        }
-
-        binding.GcInfo.setOnClickListener {
-            dialogHelper.showInfoDialog(R.string.account_info, R.string.gc_account_info)
-        }
     }
 
 
@@ -268,7 +265,7 @@ class AccountMngActivity : AppCompatActivity() {
                     }
                 },
                 onFailure = { error ->
-                    Toaster.show(error.message ?: "账号导出失败")
+                    Toaster.show(error.message ?: getString(R.string.error_account_export))
                 },
             )
         }
@@ -279,6 +276,11 @@ class AccountMngActivity : AppCompatActivity() {
 
         when (source) {
             AccountType.SK -> {
+                 menu.add(R.string.password_login) {
+                    dialogHelper.showPasswordLoginDialog { phone, password ->
+                        doPasswordLogin(AccountType.SK, phone, password)
+                    }
+                }
                 menu.add(getString(R.string.import_cookie)) {
                     dialogHelper.showCookieLoginDialog(
                         onConfirm = { input -> handleCookieLogin(AccountType.SK, input) }
@@ -291,19 +293,9 @@ class AccountMngActivity : AppCompatActivity() {
                     )
                     skLoginLauncher.launch(intent)
                 }
-                menu.add(R.string.password_login) {
-                    dialogHelper.showPasswordLoginDialog { phone, password ->
-                        doPasswordLogin(AccountType.SK, phone, password)
-                    }
-                }
             }
 
             AccountType.GC -> {
-                menu.add(getString(R.string.import_cookie)) {
-                    dialogHelper.showCookieLoginDialog(
-                        onConfirm = { input -> handleCookieLogin(AccountType.GC, input) }
-                    )
-                }
                 menu.add(R.string.web_login_official) {
                     val intent = LoginWeb.startIntent(
                         this,
@@ -317,6 +309,11 @@ class AccountMngActivity : AppCompatActivity() {
                         LoginWeb.Companion.LoginType.GACHA_BILI
                     )
                     gcLoginLauncher.launch(intent)
+                }
+                menu.add(getString(R.string.import_cookie)) {
+                    dialogHelper.showCookieLoginDialog(
+                        onConfirm = { input -> handleCookieLogin(AccountType.GC, input) }
+                    )
                 }
             }
 
@@ -379,6 +376,7 @@ class AccountMngActivity : AppCompatActivity() {
     override fun onDestroy() {
         loadingDialog?.dismiss()
         loadingDialog = null
+        loadingMessageView = null
         binding.RecyclerView.adapter = null
         binding.RecyclerViewGc.adapter = null
         binding.RecyclerViewEf.adapter = null

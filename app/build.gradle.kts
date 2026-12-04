@@ -18,9 +18,8 @@ android {
         applicationId = "com.blueskybone.arkscreen"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 18
-        versionName = "2.4.0-dev1"
-
+        versionCode = 19
+        versionName = "2.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {
@@ -39,6 +38,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        create("r8Probe") {
+            initWith(getByName("release"))
+            isMinifyEnabled = true
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            proguardFiles("proguard-r8-probe.pro")
         }
     }
 
@@ -167,8 +174,11 @@ val generateThirdPartyLicenses by tasks.registering {
 tasks.configureEach {
     if (
         name == "mergeDebugAssets" ||
+        name == "mergeR8ProbeAssets" ||
         name == "mergeReleaseAssets" ||
+        name == "lintVitalAnalyzeR8Probe" ||
         name == "lintVitalAnalyzeRelease" ||
+        name == "generateR8ProbeLintVitalReportModel" ||
         name == "generateReleaseLintVitalReportModel"
     ) {
         dependsOn(generateThirdPartyLicenses)
@@ -181,9 +191,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.coordinatorlayout)
-    implementation(libs.androidx.paging.runtime)
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.androidx.work.runtime)
 
     // Material Design
@@ -197,7 +204,6 @@ dependencies {
     // Koin DI
     implementation(libs.koin.core)
     implementation(libs.koin.android)
-    implementation(libs.koin.android.compat)
 
     // Room 数据库
     ksp(libs.androidx.room.compiler)
@@ -218,7 +224,6 @@ dependencies {
     implementation(libs.timber)
     implementation(libs.easy.window)
     implementation(libs.toaster)
-    implementation(libs.androidx.webkit)
     implementation(libs.mp.android.chart)
     implementation(libs.circular.progressbar)
 

@@ -1,31 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingStart="10dp"
     android:paddingEnd="10dp"
     android:orientation="horizontal">
-
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical">
-
         <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="5dp"
             android:paddingTop="5dp"
             android:paddingEnd="5dp">
-
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/Avatar"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
                 android:background="@color/grey_700"
                 app:shapeAppearanceOverlay="@style/RoundedImageView" />
-
             <TextView
                 android:id="@+id/IsNew"
                 android:layout_width="wrap_content"
@@ -41,42 +38,33 @@
                 android:textSize="9sp"
                 android:textStyle="bold" />
         </FrameLayout>
-
         <TextView
             android:id="@+id/GainDate"
             android:layout_gravity="center"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="12sp"
-            android:text="12-12" />
+            android:textSize="10sp" />
     </LinearLayout>
-
-
-    <FrameLayout
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:paddingEnd="15dp">
-
-        <ProgressBar
-            android:id="@+id/ProgressBar"
-            style="@style/GachaProgressBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:max="100"
-            android:progress="20" />
-
+        android:layout_weight="1"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="6dp"
+        android:paddingEnd="15dp"
+        android:orientation="vertical">
         <TextView
             android:id="@+id/GachaCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center|start"
-            android:padding="5dp"
-            android:text="56抽"
-            android:textAppearance="?attr/textAppearanceBody1"
-            android:textColor="?attr/colorPrimary" />
-    </FrameLayout>
-
-
+            android:textAppearance="?attr/textAppearanceBody2"
+            android:textSize="14sp"
+            android:textColor="@color/app_text_primary" />
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/ProgressBar"
+            style="@style/Widget.ArkScreen.GachaPullProgress"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:max="100" />
+    </LinearLayout>
 </LinearLayout>

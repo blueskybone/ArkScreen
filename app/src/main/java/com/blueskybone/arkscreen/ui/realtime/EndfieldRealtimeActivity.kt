@@ -1,5 +1,7 @@
 package com.blueskybone.arkscreen.ui.realtime
 
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
+import androidx.appcompat.widget.ListPopupWindow
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -13,10 +15,8 @@ import coil.load
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.databinding.ActivityEndfieldRealtimeBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldRealtimeDomainBinding
-import com.blueskybone.arkscreen.databinding.ItemEndfieldRealtimeOverviewBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldRealtimeOverviewStatBinding
-import com.blueskybone.arkscreen.databinding.ItemEndfieldRealtimeProfileBinding
-import com.blueskybone.arkscreen.databinding.ItemEndfieldRealtimeSettlementBinding
+import com.blueskybone.arkscreen.databinding.ItemKeyValueBinding
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldProgress
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldPlayerProfile
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRealtimeSnapshot
@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class EndfieldRealtimeActivity : AppCompatActivity() {
-    private val model: EndfieldRealtimeModel by viewModel()
+    private val model: EndfieldRealtimeViewModel by viewModel()
     private lateinit var binding: ActivityEndfieldRealtimeBinding
     private var currentState = EndfieldRealtimeUiState()
 
@@ -43,7 +43,7 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
         setContentView(binding.root)
         setSupportActionBar(binding.Toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.AccountButton.setOnClickListener { chooseAccount() }
+        binding.FallbackAccount.root.setOnClickListener(::chooseAccount)
         binding.RefreshButton.setOnClickListener { model.refresh() }
         binding.Starter.setOnClickListener {
             launchApp("com.hypergryph.endfield") {
@@ -60,21 +60,29 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
     private fun render(state: EndfieldRealtimeUiState) {
         currentState = state
         val selected = state.accounts.firstOrNull { it.uid == state.selectedUid }
-        binding.AccountButton.text = selected?.nickName ?: getString(R.string.endfield_choose_account)
+        binding.FallbackAccount.CurrentAccount.text = selected?.nickName ?: getString(R.string.endfield_choose_account)
         binding.RefreshButton.isEnabled = selected != null && !state.loading
+        binding.Page.visibility = if (state.loading) View.GONE else View.VISIBLE
+        binding.Loading.setMessage(R.string.endfield_realtime_loading)
         binding.Loading.visibility = if (state.loading) View.VISIBLE else View.GONE
-        binding.ProfileContainer.removeAllViews()
-        binding.MetricsContainer.removeAllViews()
+        binding.Starter.visibility = if (state.snapshot != null && !state.loading && state.error == null) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+        binding.FallbackAccount.root.visibility = if (state.loading || state.snapshot?.profile != null) View.GONE else View.VISIBLE
+        binding.Profile.root.visibility = View.GONE
+        binding.Overview.root.visibility = View.GONE
         binding.DomainsContainer.removeAllViews()
         binding.DomainHeader.visibility = View.GONE
         binding.StatusMessage.text = when {
             state.accounts.isEmpty() -> getString(R.string.endfield_chars_no_account)
             state.loading -> getString(R.string.endfield_realtime_loading)
             state.error != null -> state.error
-            state.snapshot == null -> getString(R.string.realtime_no_data)
+            state.snapshot == null -> getString(R.string.status_no_data)
             else -> ""
         }
-        binding.StatusMessage.visibility = if (state.snapshot != null && !state.loading && state.error == null) {
+        binding.StatusMessage.visibility = if (state.loading || (state.snapshot != null && state.error == null)) {
             View.GONE
         } else {
             View.VISIBLE
@@ -92,7 +100,7 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
             val card = ItemEndfieldRealtimeDomainBinding.inflate(
                 layoutInflater, binding.DomainsContainer, false,
             )
-            card.Title.setText(R.string.realtime_no_data)
+            card.Title.setText(R.string.status_no_data)
             binding.DomainsContainer.addView(card.root)
         }
         snapshot.domains.forEach { domain ->
@@ -111,14 +119,14 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
             card.Progress.visibility = if (percent == null) View.GONE else View.VISIBLE
             if (percent != null) card.Progress.progress = percent
             if (domain.settlements.isEmpty()) {
-                val row = ItemEndfieldRealtimeSettlementBinding.inflate(
+                val row = ItemKeyValueBinding.inflate(
                     layoutInflater, card.Settlements, false,
                 )
-                row.Title.setText(R.string.realtime_no_data)
+                row.Title.setText(R.string.status_no_data)
                 card.Settlements.addView(row.root)
             }
             domain.settlements.forEach { settlement ->
-                val row = ItemEndfieldRealtimeSettlementBinding.inflate(
+                val row = ItemKeyValueBinding.inflate(
                     layoutInflater, card.Settlements, false,
                 )
                 row.Title.text = settlement.name?.takeIf(String::isNotBlank)
@@ -133,10 +141,14 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
     }
 
     private fun renderProfile(profile: EndfieldPlayerProfile) {
-        val card = ItemEndfieldRealtimeProfileBinding.inflate(
-            layoutInflater, binding.ProfileContainer, false,
-        )
-        card.Name.text = profile.name?.takeIf(String::isNotBlank)
+        val card = binding.Profile
+        card.root.visibility = View.VISIBLE
+        card.AccountSelector.root.setOnClickListener(::chooseAccount)
+        val account = currentState.accounts.firstOrNull { it.uid == currentState.selectedUid }
+        card.AccountSelector.Server.visibility = if (account == null) View.GONE else View.VISIBLE
+        card.AccountSelector.Server.setText(if (account?.official == true) R.string.official_server else R.string.bilibili_server)
+        card.AccountSelector.CurrentAccount.text = account?.nickName
+            ?: profile.name?.takeIf(String::isNotBlank)
             ?: getString(R.string.endfield_unnamed_player)
         card.Level.visibility = if (profile.level == null) View.GONE else View.VISIBLE
         profile.level?.let { card.Level.text = getString(R.string.realtime_level, it) }
@@ -144,18 +156,10 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
         profile.worldLevel?.let {
             card.WorldLevel.text = getString(R.string.endfield_world_level, it)
         }
-        val serverName = profile.serverName?.takeIf(String::isNotBlank)
-        card.Server.visibility = if (serverName == null) View.GONE else View.VISIBLE
-        card.Server.text = serverName.orEmpty()
-        card.Metadata.visibility = if (profile.level == null && profile.worldLevel == null && serverName == null) {
-            View.GONE
-        } else {
-            View.VISIBLE
-        }
         val roleId = profile.roleId?.takeIf(String::isNotBlank)
-        card.RoleIdRow.visibility = if (roleId == null) View.GONE else View.VISIBLE
-        card.RoleId.text = roleId?.let { getString(R.string.endfield_player_id, it) }.orEmpty()
-        card.CopyRoleId.setOnClickListener {
+        card.UidRow.visibility = if (roleId == null) View.GONE else View.VISIBLE
+        card.Uid.text = roleId?.let { getString(R.string.endfield_player_id, it) }.orEmpty()
+        card.CopyUid.setOnClickListener {
             roleId?.let { id ->
                 copyToClipboard(this, id)
                 Toaster.show(getString(R.string.uid_copied))
@@ -164,23 +168,27 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
         val lastLogin = profile.lastLoginAt?.takeIf { it > 0L }
         card.LastLogin.visibility = if (lastLogin == null) View.GONE else View.VISIBLE
         if (lastLogin != null) {
-            card.LastLogin.text = getString(
-                R.string.endfield_last_login,
-                getTimeStr(lastLogin * 1000L, "yyyy-MM-dd HH:mm"),
-            )
+            card.LastLogin.text = when (
+                com.blueskybone.arkscreen.platform.time.TimeUtils.getDayNum(System.currentTimeMillis() / 1000) -
+                    com.blueskybone.arkscreen.platform.time.TimeUtils.getDayNum(lastLogin)) {
+                0L -> getString(R.string.realtime_last_login_today, getTimeStr(lastLogin * 1000, "HH:mm"))
+                1L -> getString(R.string.realtime_last_login_yesterday)
+                else -> getString(R.string.realtime_last_login_date, getTimeStr(lastLogin * 1000, "yyyy-MM-dd"))
+            }
         }
         card.Avatar.load(profile.avatarUrl?.takeIf(String::isNotBlank)) {
             placeholder(R.drawable.ic_user)
             error(R.drawable.ic_user)
         }
-        binding.ProfileContainer.addView(card.root)
     }
 
     private fun renderOverview(snapshot: EndfieldRealtimeSnapshot) {
-        val card = ItemEndfieldRealtimeOverviewBinding.inflate(
-            layoutInflater, binding.MetricsContainer, false,
-        )
+        val card = binding.Overview
+        card.root.visibility = View.VISIBLE
+        card.ProgressItems.removeAllViews()
         card.StaminaValue.text = snapshot.stamina?.let(::format) ?: "—"
+        card.FullTime.visibility = View.VISIBLE
+        card.RemainingTime.visibility = View.VISIBLE
         val stamina = snapshot.stamina
         val fullAt = stamina?.fullAt?.takeIf { it > 0 &&
             (stamina.displayValue ?: 0) < (stamina.maxValue ?: 0) }
@@ -215,7 +223,6 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
             item.Value.text = progress?.let(::format) ?: "—"
             card.ProgressItems.addView(item.root)
         }
-        binding.MetricsContainer.addView(card.root)
     }
 
     private fun format(value: EndfieldRecoverableValue): String =
@@ -224,26 +231,25 @@ class EndfieldRealtimeActivity : AppCompatActivity() {
     private fun format(value: EndfieldProgress): String =
         "${value.value?.toString() ?: "—"} / ${value.maximum?.toString() ?: "—"}"
 
-    private fun chooseAccount() {
+    private var accountPopup: ListPopupWindow? = null
+
+    private fun chooseAccount(anchor: View) {
         val accounts = currentState.accounts
         if (accounts.isEmpty()) {
             startActivity(Intent(this, AccountMngActivity::class.java))
             return
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.endfield_choose_account)
-            .setSingleChoiceItems(
-                accounts.map { it.nickName }.toTypedArray(),
-                accounts.indexOfFirst { it.uid == currentState.selectedUid },
-            ) { dialog, index ->
-                model.select(accounts[index].uid)
-                dialog.dismiss()
-            }
-            .show()
+        accountPopup = showAccountChoices(anchor, accounts, currentState.selectedUid) { account ->
+            model.select(account.uid)
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
+    }
+    override fun onDestroy() {
+        accountPopup?.dismiss()
+        super.onDestroy()
     }
 }

@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
  */
 
 class GachaActivity : AppCompatActivity() {
-    private val model: GachaModel by viewModel()
+    private val model: GachaViewModel by viewModel()
 
     private var _binding: ActivityGachaBinding? = null
     private val binding get() = _binding!!
@@ -51,6 +51,7 @@ class GachaActivity : AppCompatActivity() {
     private var toolbarMenu: Menu? = null
     private var latestState = GachaUiState()
     private var isFileOperationRunning = false
+    private val posterExport = com.blueskybone.arkscreen.ui.gacha.export.GachaPosterExport(this, ::setFileOperationRunning)
     private val reauthLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -90,8 +91,7 @@ class GachaActivity : AppCompatActivity() {
                     val hasCachedRecords = state.gachaUiSnapshot?.records?.isNotEmpty() == true
                     when (val status = state.status) {
                         is UiStatus.Loading -> {
-                            if (hasCachedRecords) showContent()
-                            else showStatus(status.message ?: "加载中...", loading = true)
+                            showStatus(status.message ?: getString(R.string.loading), loading = true)
                         }
                         is UiStatus.Empty -> showStatus(status.message, showAction = true)
                         is UiStatus.Error -> {
@@ -101,10 +101,8 @@ class GachaActivity : AppCompatActivity() {
                         is UiStatus.Success -> showContent()
                         UiStatus.Idle -> Unit
                     }
-                    if (hasCachedRecords && state.isSyncing) {
-                        binding.Loading.visibility = View.VISIBLE
-                        binding.LoadingMessage.visibility = View.VISIBLE
-                        binding.LoadingMessage.setText(R.string.syncing)
+                    if (state.isSyncing) {
+                        showStatus((state.status as? UiStatus.Loading)?.message?.takeIf { it.isNotBlank() } ?: getString(R.string.syncing), loading = true)
                     }
                 }
             }
@@ -117,8 +115,7 @@ class GachaActivity : AppCompatActivity() {
         loading: Boolean = false,
     ) {
         binding.Loading.visibility = if (loading) View.VISIBLE else View.GONE
-        binding.LoadingMessage.visibility = if (loading) View.VISIBLE else View.GONE
-        binding.LoadingMessage.text = message
+        binding.Loading.setMessage(message)
         binding.StatusIllustration.visibility = if (loading) View.GONE else View.VISIBLE
         binding.Message.text = message
         binding.EmptySummary.visibility = if (showAction) View.VISIBLE else View.GONE
@@ -137,7 +134,6 @@ class GachaActivity : AppCompatActivity() {
 
     private fun showContent() {
         binding.Loading.visibility = View.GONE
-        binding.LoadingMessage.visibility = View.GONE
         binding.Page.visibility = View.GONE
         binding.TabLayout.visibility = View.VISIBLE
         binding.ViewPager.visibility = View.VISIBLE
@@ -218,6 +214,7 @@ class GachaActivity : AppCompatActivity() {
         val hasAccount = latestState.currAccount != null
         val hasRecords = latestState.gachaUiSnapshot?.records?.isNotEmpty() == true
         val available = !latestState.isSyncing && !isFileOperationRunning
+        menu.findItem(R.id.menu_share)?.isEnabled = available && hasAccount && hasRecords
         menu.findItem(R.id.menu_export)?.isEnabled = available && hasAccount && hasRecords
         menu.findItem(R.id.menu_import)?.isEnabled = available && hasAccount
         menu.findItem(R.id.menu_clear)?.isEnabled = available && hasAccount && hasRecords
@@ -241,6 +238,12 @@ class GachaActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.menu_share_image -> {
+                val poster = com.blueskybone.arkscreen.ui.gacha.export.GachaPoster.from(latestState)
+                if (poster == null) Toaster.show(getString(R.string.gacha_export_empty))
+                else posterExport.generate(poster)
+                true
+            }
             R.id.menu_export -> {
                 MenuDialog(this)
                     .add(getString(R.string.file_txt)) {
@@ -331,7 +334,7 @@ class GachaActivity : AppCompatActivity() {
                 withContext(Dispatchers.IO) {
                     contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
                         it.write(content)
-                    } ?: error("无法创建导出文件")
+                    } ?: error(getString(R.string.error_export_file_create))
                 }
             }
             setFileOperationRunning(false)
@@ -346,7 +349,7 @@ class GachaActivity : AppCompatActivity() {
         withContext(Dispatchers.IO) {
             contentResolver.openAssetFileDescriptor(uri, "r")?.use { descriptor ->
                 val length = descriptor.length
-                require(length < 0 || length <= MAX_IMPORT_BYTES) { "导入文件不能超过 20 MB" }
+                require(length < 0 || length <= MAX_IMPORT_BYTES) { getString(R.string.error_import_file_too_large) }
             }
             contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
                 val result = StringBuilder()
@@ -355,12 +358,12 @@ class GachaActivity : AppCompatActivity() {
                     val count = reader.read(buffer)
                     if (count < 0) break
                     require(result.length + count <= MAX_IMPORT_CHARS) {
-                        "导入文件不能超过 20 MB"
+                        getString(R.string.error_import_file_too_large)
                     }
                     result.append(buffer, 0, count)
                 }
                 result.toString()
-            } ?: error("无法读取导入文件")
+            } ?: error(getString(R.string.error_import_file_read))
         }
 
     private fun readDisplayName(uri: android.net.Uri): String? {
@@ -380,25 +383,25 @@ class GachaActivity : AppCompatActivity() {
             payload.sourceName != null && payload.sourceUid != null ->
                 "${payload.sourceName}（${payload.sourceUid}）"
             payload.sourceUid != null -> payload.sourceUid
-            else -> "未知账号"
+            else -> getString(R.string.unknown_account)
         }
         val targetLabel = "${target.nickName}（${target.uid}）"
         val accountWarning = if (
             payload.sourceUid != null && payload.sourceUid != target.uid
         ) {
-            "\n\n注意：备份来源与当前账号不同。"
+            getString(R.string.gacha_import_source_warning)
         } else {
             ""
         }
         val warningText = payload.warnings
             .filter { warning -> warning.code in DISPLAYED_IMPORT_WARNING_CODES }
             .takeIf(List<*>::isNotEmpty)
-            ?.joinToString(separator = "\n", prefix = "\n\n注意：\n") { "• ${it.message}" }
+            ?.joinToString(separator = "\n", prefix = getString(R.string.gacha_import_warning_prefix)) { "• ${it.message}" }
             .orEmpty()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.import_data)
             .setMessage(
-                "来源：$source\n目标：$targetLabel\n记录：${payload.records.size} 条$accountWarning$warningText"
+                getString(R.string.gacha_import_confirmation, source, targetLabel, payload.records.size, accountWarning, warningText)
             )
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.import_data) { _, _ ->

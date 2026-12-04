@@ -1,72 +1,19 @@
 package com.blueskybone.arkscreen.ui.common.view
 
 import android.content.Context
-import android.graphics.Color
-import android.view.ContextThemeWrapper
-import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.Space
 import androidx.core.content.ContextCompat
-import androidx.core.view.updateMargins
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.util.dpToPx
 import com.google.android.material.chip.Chip
-import com.nex3z.flowlayout.FlowLayout
 
 /**
  *   Created by blueskybone
  *   Date: 2025/1/22
  */
-
-fun line(context: Context): View {
-    val line = View(context)
-    val params = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 2)
-    params.updateMargins(0, 0, 0, 15)
-    line.layoutParams = params
-    line.setBackgroundColor(ContextCompat.getColor(context, R.color.grey_500))
-    return line
-}
-
-fun space(context: Context, dp: Float): Space {
-    val px = dpToPx(context, dp)
-    return Space(context).apply {
-        layoutParams = ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            px.toInt()
-        )
-    }
-}
-
-
-private fun Button.setTagLayout(text: String) {
-    val layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-    )
-    layoutParams.setMargins(0, 0, dpToPx(context, 5F).toInt(), dpToPx(context, 5F).toInt())
-    this.layoutParams = layoutParams
-    this.text = text
-    this.minWidth = 0
-    this.minHeight = 0
-    this.minimumWidth = 0
-    this.minimumHeight = 0
-    this.setPadding(
-        dpToPx(context, 10F).toInt(),
-        dpToPx(context, 5F).toInt(),
-        dpToPx(context, 10F).toInt(),
-        dpToPx(context, 5F).toInt()
-    )
-    this.isEnabled = true
-    this.isSelected = false
-    this.isClickable = true
-    this.stateListAnimator = null
-    this.setTextColor(Color.WHITE)
-}
 
 fun getFlowRadioGroup(context: Context): FlowRadioGroup {
     val flowRadioGroup = FlowRadioGroup(context).apply {
@@ -108,15 +55,11 @@ fun getFlowRadioGroup(context: Context): FlowRadioGroup {
     return flowRadioGroup
 }
 
-fun tagButton(context: Context, text: String): Button {
-    val button = Button(context)
-    button.setTagLayout(text)
-    button.setBackgroundResource(R.drawable.button_tag)
-    button.setOnClickListener {
-        button.isSelected = !button.isSelected
+/** Inflate the same filter capsule style used by XML pages. Selection is owned by the group. */
+fun tagButton(context: Context, text: String): Chip =
+    (android.view.LayoutInflater.from(context).inflate(R.layout.item_filter_chip, null) as Chip).apply {
+        this.text = text
     }
-    return button
-}
 
 fun profImageButton(
     context: Context,
@@ -130,7 +73,7 @@ fun profImageButton(
         layoutParams = FrameLayout.LayoutParams(layoutWidth, layoutHeight)
 
         // 设置背景
-        background = ContextCompat.getDrawable(context, R.drawable.button_tag)
+        background = ContextCompat.getDrawable(context, R.drawable.bg_profession_filter)
         contentDescription = contentInfo
 
         // 设置内边距

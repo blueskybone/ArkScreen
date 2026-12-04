@@ -1,5 +1,6 @@
 package com.blueskybone.arkscreen.ui.recruit
 
+import com.blueskybone.arkscreen.ui.recruit.view.OperatorDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -16,7 +17,6 @@ import com.blueskybone.arkscreen.ui.UiStatus
 import com.blueskybone.arkscreen.ui.recruit.adapter.ResultAdapter
 import com.blueskybone.arkscreen.ui.recruit.adapter.TagAdapter
 import com.google.android.flexbox.FlexDirection
-import com.google.android.flexbox.FlexboxLayout
 import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.material.chip.Chip
@@ -26,7 +26,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class RecruitFragment : Fragment(R.layout.fragment_recruit) {
 
-    private val viewModel: RecruitModel by viewModel()
+    private val viewModel: RecruitViewModel by viewModel()
 
     private val tagAdapters = mutableListOf<TagAdapter>()
     private lateinit var resultAdapter: ResultAdapter
@@ -40,6 +40,9 @@ class RecruitFragment : Fragment(R.layout.fragment_recruit) {
 
         view.findViewById<View>(R.id.btnReset).setOnClickListener {
             viewModel.reset()
+        }
+        view.findViewById<Chip>(R.id.hideLowRarity).setOnCheckedChangeListener { _, checked ->
+            viewModel.setHideLowRarity(checked)
         }
     }
 
@@ -84,12 +87,9 @@ class RecruitFragment : Fragment(R.layout.fragment_recruit) {
     }
 
     private fun observeState(view: View) {
-        val loadingView = view.findViewById<View>(R.id.loadingContainer)
+        val loadingView = view.findViewById<com.blueskybone.arkscreen.ui.common.view.StarterLoadingView>(R.id.loadingContainer)
         val contentView = view.findViewById<View>(R.id.contentContainer)
         val updateText = view.findViewById<TextView>(R.id.tvUpdate)
-        val resultCard = view.findViewById<View>(R.id.resultCard)
-        val metadataChips = view.findViewById<FlexboxLayout>(R.id.recruitMetadataChips)
-        var displayedNewOperators = emptyList<String>()
         var displayedResults = emptyList<RecruitResult>()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -98,19 +98,27 @@ class RecruitFragment : Fragment(R.layout.fragment_recruit) {
                     viewModel.uiState.collect { state ->
                         val loading = state.status is UiStatus.Loading
                         loadingView.isVisible = loading
+                        if (loading) loadingView.setMessage(
+                            (state.status as? UiStatus.Loading)?.message?.takeIf { it.isNotBlank() } ?: getString(R.string.loading))
                         contentView.isVisible = !loading
-                        updateText.text = getString(
-                            R.string.last_update,
+                        updateText.text = getString(R.string.recruit_maintenance,
                             state.update.ifBlank { "—" },
-                        )
-                        if (state.newOpe != displayedNewOperators) {
-                            displayedNewOperators = state.newOpe
-                            renderNewOperatorChips(metadataChips, state.newOpe)
+                            state.newOpe.joinToString(" ").ifBlank { "—" })
+                        view.findViewById<View>(R.id.btnReset).isEnabled = state.selectedTags.isNotEmpty()
+                        view.findViewById<Chip>(R.id.hideLowRarity).apply {
+                            if (isChecked != state.hideLowRarity) isChecked = state.hideLowRarity
+                        }
+                        view.findViewById<TextView>(R.id.resultEmpty).apply {
+                            isVisible = state.result.isEmpty()
+                            text = when {
+                                state.status is UiStatus.Error -> state.status.message
+                                state.selectedTags.isEmpty() -> getString(R.string.recruit_select_hint)
+                                else -> getString(R.string.recruit_no_match)
+                            }
                         }
                         tagAdapters.forEach { it.updateSelected(state.selectedTags) }
                         if (state.result != displayedResults) {
                             displayedResults = state.result
-                            resultCard.isVisible = state.result.isNotEmpty()
                             resultAdapter.submitList(state.result)
                         }
                     }
@@ -119,25 +127,12 @@ class RecruitFragment : Fragment(R.layout.fragment_recruit) {
                     viewModel.event.collect { event ->
                         when (event) {
                             is RecruitEvent.ShowError -> Toaster.show(event.message)
+                            RecruitEvent.SelectionLimitReached ->
+                                Toaster.show(getString(R.string.recruit_selection_limit))
                         }
                     }
                 }
             }
-        }
-    }
-
-    private fun renderNewOperatorChips(group: FlexboxLayout, operators: List<String>) {
-        if (group.childCount > 1) {
-            group.removeViews(1, group.childCount - 1)
-        }
-        operators.forEach { operator ->
-            val chip = layoutInflater.inflate(
-                R.layout.chip_recruit_metadata,
-                group,
-                false,
-            ) as Chip
-            chip.text = operator
-            group.addView(chip)
         }
     }
 

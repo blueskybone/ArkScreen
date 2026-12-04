@@ -20,9 +20,16 @@ import com.blueskybone.arkscreen.di.useCaseModule
 import com.blueskybone.arkscreen.di.viewModelModule
 import com.blueskybone.arkscreen.di.screenshotModule
 import com.blueskybone.arkscreen.platform.theme.AppThemeController
+import com.blueskybone.arkscreen.platform.notification.RecoveryReminderController
+import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.blueskybone.arkscreen.di.recruitScreenshotModule
 import com.blueskybone.arkscreen.util.getDensityDpi
 import com.hjq.toast.Toaster
+import android.view.Gravity
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -66,6 +73,11 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Toaster.setGravity(
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+            0,
+            (64 * resources.displayMetrics.density).toInt(),
+        )
         val koinApplication = startKoin {
             if (BuildConfig.DEBUG) androidLogger()
             androidContext(this@App)
@@ -82,6 +94,21 @@ class App : Application() {
         }
         // 必须在首个 Activity 创建前恢复主题，否则启动页会先使用错误主题再重建。
         koinApplication.koin.get<AppThemeController>().applySavedTheme()
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            val inner = koinApplication.koin.get<InnerPrefManager>()
+            val reminders = koinApplication.koin.get<RecoveryReminderController>()
+            inner.currentAccountSkUid.flow().collect { uid ->
+                reminders.onAccountChanged(uid)
+            }
+        }
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            val accounts = koinApplication.koin.get<com.blueskybone.arkscreen.domain.repository.AccountRepository>()
+            kotlinx.coroutines.flow.combine(accounts.observeSkAcc(), accounts.observeCurrentSkAcc()) { list, selected ->
+                list.map { it.channelMasterId to it.uid } to (selected?.channelMasterId to selected?.uid)
+            }.collect {
+                koinApplication.koin.get<com.blueskybone.arkscreen.platform.widget.WidgetUpdateDispatcher>().renderAll()
+            }
+        }
         val screenDensityDpi = getDensityDpi(this)
         setScreenDpi(screenDensityDpi)
 
@@ -98,10 +125,15 @@ class App : Application() {
                 "RecruitFlow",
                 "RecruitOCR",
                 "Widget",
+                "RecoveryReminder",
             ),
         )
         Timber.plant(fileLoggingTree)
         CrashLogger.install(fileLoggingTree)
+        koinApplication.koin.get<RecoveryReminderController>().restoreAfterBoot()
+        com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler.ensureScheduled(this, preserveExisting = true)
+        koinApplication.koin.get<com.blueskybone.arkscreen.platform.schedule.AttendanceAlarmController>()
+            .restoreSchedule()
         Timber.tag("AppStartup").i(
             "App started: version=%s versionCode=%d sdk=%d device=%s/%s debug=%s",
             BuildConfig.VERSION_NAME,

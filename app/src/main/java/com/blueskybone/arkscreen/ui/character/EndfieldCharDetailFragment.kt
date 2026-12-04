@@ -16,11 +16,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.data.network.model.EndfieldCharacter
-import com.blueskybone.arkscreen.data.network.model.EndfieldWeapon
-import com.blueskybone.arkscreen.data.network.model.EndfieldTalent
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldWeapon
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldTalent
 import com.blueskybone.arkscreen.databinding.FragmentEndfieldCharDetailBinding
-import com.blueskybone.arkscreen.databinding.ItemEndfieldCharDetailSectionBinding
+import com.blueskybone.arkscreen.databinding.CardContentSectionBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharEquipmentBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharTacticalBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharDetailWeaponBinding
@@ -30,6 +30,10 @@ import com.blueskybone.arkscreen.databinding.ItemEndfieldCharTalentIconBinding
 import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
+import org.koin.android.ext.android.inject
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
+import com.blueskybone.arkscreen.domain.usecase.operator.EndfieldOperatorCatalog
+import com.blueskybone.arkscreen.ui.common.openLink
 
 class EndfieldCharDetailFragment : Fragment() {
     companion object {
@@ -40,7 +44,8 @@ class EndfieldCharDetailFragment : Fragment() {
         }
     }
 
-    private val model: EndfieldCharModel by activityViewModel()
+    private val settings: SettingPrefManager by inject()
+    private val model: EndfieldCharViewModel by activityViewModel()
     private var _binding: FragmentEndfieldCharDetailBinding? = null
     private val binding get() = requireNotNull(_binding)
 
@@ -73,6 +78,11 @@ class EndfieldCharDetailFragment : Fragment() {
                     } else {
                         binding.Status.visibility = View.GONE
                         render(character)
+                        val wiki = EndfieldOperatorCatalog.wikiEntry(state.catalog, character)
+                        binding.Wiki.visibility = if (wiki == null) View.GONE else View.VISIBLE
+                        binding.Wiki.setOnClickListener {
+                            wiki?.let { openLink(requireContext(), endfieldWikiUrl(it.wikiId), settings) }
+                        }
                     }
                 }
             }
@@ -134,7 +144,7 @@ class EndfieldCharDetailFragment : Fragment() {
         val skills = character.charData?.skills.orEmpty()
             .sortedBy { EndfieldCharacterVisuals.skillOrder(it.type?.key) }
         if (skills.isEmpty()) return
-        val section = ItemEndfieldCharDetailSectionBinding.inflate(layoutInflater, binding.Sections, false)
+        val section = CardContentSectionBinding.inflate(layoutInflater, binding.Sections, false)
         section.Title.setText(R.string.endfield_char_skills)
         val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
         skills.forEach { skill ->
@@ -155,7 +165,7 @@ class EndfieldCharDetailFragment : Fragment() {
             val level = userSkill?.level
             item.Rank.text = when {
                 level == null -> "–"
-                level >= 10 -> "专精 ${level - 9}"
+                level >= 10 -> getString(R.string.skill_mastery_level, level - 9)
                 else -> "RANK $level"
             }
             item.Name.text = skill.name?.takeIf(String::isNotBlank)
@@ -174,7 +184,7 @@ class EndfieldCharDetailFragment : Fragment() {
             Triple(R.string.endfield_char_cultivation_talent, data.cultivationTalents.orEmpty(), "cultivation"),
         )
         if (categories.all { it.second.isEmpty() }) return
-        val section = ItemEndfieldCharDetailSectionBinding.inflate(layoutInflater, binding.Sections, false)
+        val section = CardContentSectionBinding.inflate(layoutInflater, binding.Sections, false)
         section.Title.setText(R.string.endfield_char_talents)
         categories.forEach { (titleRes, talents, category) ->
             if (talents.isEmpty()) return@forEach
@@ -219,7 +229,7 @@ class EndfieldCharDetailFragment : Fragment() {
         url?.takeIf(String::isNotBlank)?.let(icon.Icon::load)
         icon.root.contentDescription = listOfNotNull(
             talent.name,
-            if (cultivation) null else if (unlocked == true) "已解锁" else "未解锁",
+            if (cultivation) null else if (unlocked == true) getString(R.string.status_unlocked) else getString(R.string.status_locked),
         ).joinToString("，")
         row.Icons.addView(icon.root)
     }
@@ -231,6 +241,7 @@ class EndfieldCharDetailFragment : Fragment() {
         )
         section.WeaponName.text = info?.name?.takeIf(String::isNotBlank)
             ?: getString(R.string.endfield_char_unknown_weapon)
+        section.WeaponIconFrame.background = qualityFrame(info?.rarity?.key)
         section.WeaponRarity.text = EndfieldCharDisplay.stars(
             info?.rarity?.value, info?.rarity?.key,
         )
@@ -250,6 +261,7 @@ class EndfieldCharDetailFragment : Fragment() {
             section.GemContainer.visibility = View.VISIBLE
             section.GemName.text = gem.gemData?.name?.takeIf(String::isNotBlank)
                 ?: getString(R.string.endfield_char_gem)
+            section.GemIconFrame.background = qualityFrame(gem.gemData?.templateId)
             section.GemQuality.text = EndfieldCharDisplay.gemQuality(gem.gemData?.templateId)
             val gemIcon = gem.gemData?.icon?.takeIf { it.startsWith("http") }
                 ?: gem.icon?.takeIf { it.startsWith("http") }
@@ -266,14 +278,8 @@ class EndfieldCharDetailFragment : Fragment() {
         binding.Sections.addView(section.root)
     }
 
-    private fun createTag(label: String): TextView = TextView(requireContext()).apply {
-        text = label
-        setBackgroundResource(R.drawable.bg_asset_stat_chip)
-        setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Caption)
-        setTextColor(ContextCompat.getColor(requireContext(), R.color.on_sec_con))
-        setTypeface(typeface, android.graphics.Typeface.BOLD)
-        setPadding(dp(9), dp(4), dp(9), dp(4))
-    }
+    private fun createTag(label: String): TextView =
+        (layoutInflater.inflate(R.layout.chip_metadata, null, false) as TextView).apply { text = label }
 
     private fun dp(value: Int): Int = (resources.displayMetrics.density * value).toInt()
 
@@ -294,7 +300,7 @@ class EndfieldCharDetailFragment : Fragment() {
             character.firstAccessory,
             character.secondAccessory,
         )
-        val section = ItemEndfieldCharDetailSectionBinding.inflate(
+        val section = CardContentSectionBinding.inflate(
             layoutInflater, binding.Sections, false,
         )
         section.Title.setText(R.string.endfield_char_equipment)

@@ -62,16 +62,17 @@ import java.net.URLEncoder
 
 class CharOwn : Fragment() {
 
-    private val model: CharModel by activityViewModel()
+    private val model: CharViewModel by activityViewModel()
     private var _binding: FragmentCharBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var adapter: CharAdapter
+    private var showingMissing = false
     private val headerAdapter = CharHeaderAdapter(
-        onAccountClick = { (activity as? CharAssets)?.chooseAccount() },
+        onAccountClick = { (activity as? CharAssets)?.chooseAccount(it) },
         onFilterClick = { showFilterDialog() },
         onViewClick = { model.toggleViewType() },
-        onMissingClick = { (activity as? CharAssets)?.openMissing() },
+        onMissingClick = { showMissing(!showingMissing) },
     )
     private val launcherForTxt =
         registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -82,7 +83,7 @@ class CharOwn : Fragment() {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { output ->
                             output.write(model.generateExportText().toByteArray())
-                        } ?: error("无法创建导出文件")
+                        } ?: error(getString(R.string.error_export_file_create))
                     }
                 }
                 result.onSuccess {
@@ -102,9 +103,9 @@ class CharOwn : Fragment() {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { output ->
                             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                                "图片编码失败"
+                                getString(R.string.error_image_encode)
                             }
-                        } ?: error("无法创建导出文件")
+                        } ?: error(getString(R.string.error_export_file_create))
                     }
                 }
                 pendingPoster = null
@@ -156,13 +157,32 @@ class CharOwn : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        pendingScrollState = savedInstanceState?.getParcelable(KEY_SCROLL_STATE)
+        (activity as? CharAssets)?.setShareAction(::showExportOptions)
+        model.accountAvatarUrl.observe(viewLifecycleOwner, headerAdapter::submitAvatar)
+        model.currentAccount.observe(viewLifecycleOwner, headerAdapter::submitAccount)
+        pendingScrollState = savedInstanceState?.let { androidx.core.os.BundleCompat.getParcelable(it, KEY_SCROLL_STATE, Parcelable::class.java) }
         adapter = CharAdapter(requireContext(), 24, adapterListener)
         setupBinding()
+        model.charsNotOwnList.observe(viewLifecycleOwner) {
+            headerAdapter.missing = it
+            if (showingMissing) headerAdapter.notifyItemChanged(0)
+        }
+        model.update.observe(viewLifecycleOwner) {
+            headerAdapter.updated = getString(R.string.last_update, it)
+            if (showingMissing) headerAdapter.notifyItemChanged(0)
+        }
+        setupListener()
+        showMissing(savedInstanceState?.getBoolean("show_missing") ?: showingMissing)
         setUpObserver()
         renderFilterLabel()
-        setupListener()
-        (activity as? CharAssets)?.registerExportAction(::showExportOptions)
+    }
+
+    private fun showMissing(show: Boolean) {
+        showingMissing = show
+        val list = binding.RecyclerView.adapter as ConcatAdapter
+        if (show) list.removeAdapter(adapter) else if (adapter !in list.adapters) list.addAdapter(adapter)
+        headerAdapter.showMissing = show
+        headerAdapter.notifyItemChanged(0)
     }
 
     private fun updateLayout(viewType: ViewType) {
@@ -222,7 +242,7 @@ class CharOwn : Fragment() {
             .setNegativeButton(R.string.cancel, null)
             .setNeutralButton(R.string.clear) { _, _ ->
                 scrollToTopOnNextData = true
-                model.applyFilter(null, CharModel.EvolveFilter.ALL, CharModel.RarityFilter.ALL)
+                model.applyFilter(null, CharViewModel.EvolveFilter.ALL, CharViewModel.RarityFilter.ALL)
                 renderFilterLabel()
             }
             .show()
@@ -247,10 +267,10 @@ class CharOwn : Fragment() {
         binding.RecyclerView.addItemDecoration(object : RecyclerView.ItemDecoration() {
             private val outer = (11 * resources.displayMetrics.density).toInt()
             private val inner = (2 * resources.displayMetrics.density).toInt()
-            private val radius = 15 * resources.displayMetrics.density
+            private val radius = resources.getDimension(R.dimen.card_corner_radius)
             private val dividerInset = (8 * resources.displayMetrics.density).toInt()
             private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = ContextCompat.getColor(requireContext(), R.color.asset_list_card_surface)
+                color = ContextCompat.getColor(requireContext(), R.color.app_surface)
             }
             private val listDivider = requireContext()
                 .obtainStyledAttributes(intArrayOf(android.R.attr.listDivider))
@@ -270,11 +290,9 @@ class CharOwn : Fragment() {
                     val right = child.right.toFloat()
                     val bottom = child.bottom.toFloat()
                     when {
-                        position == 1 && position == lastPosition ->
-                            canvas.drawRoundRect(left, top, right, bottom, radius, radius, cardPaint)
                         position == 1 -> {
                             canvas.drawRoundRect(left, top, right, bottom, radius, radius, cardPaint)
-                            canvas.drawRect(left, top + radius, right, bottom, cardPaint)
+                            if (position != lastPosition) canvas.drawRect(left, top + radius, right, bottom, cardPaint)
                         }
                         position == lastPosition -> {
                             canvas.drawRoundRect(left, top, right, bottom, radius, radius, cardPaint)
@@ -306,8 +324,10 @@ class CharOwn : Fragment() {
                 parent: RecyclerView,
                 state: RecyclerView.State,
             ) {
-                if ((currentViewType ?: ViewType.GRID) != ViewType.GRID) return
                 val position = parent.getChildAdapterPosition(view)
+                if (currentViewType == ViewType.LIST) {
+                    return
+                }
                 if (position <= 0) return
                 val gridPosition = position - 1
                 if (gridPosition % 2 == 0) {
@@ -322,7 +342,7 @@ class CharOwn : Fragment() {
 
     private fun showExportOptions() {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.export)
+            .setTitle(R.string.share)
             .setItems(
                 arrayOf(
                     getString(R.string.export_text),
@@ -350,10 +370,11 @@ class CharOwn : Fragment() {
             return
         }
 
-        (activity as? CharAssets)?.setExportEnabled(false)
+        (activity as? CharAssets)?.setShareEnabled(false)
         val appContext = requireContext().applicationContext
-        val progressView = layoutInflater.inflate(R.layout.dialog_operator_poster_loading, null)
-        val progressText = progressView.findViewById<TextView>(R.id.PosterProgress)
+        val progressView = layoutInflater.inflate(R.layout.dialog_loading, null) as
+            com.blueskybone.arkscreen.ui.common.view.StarterLoadingView
+        progressView.setMessage(R.string.operator_poster_preparing)
         val loadingDialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.operator_poster_loading_title)
             .setView(progressView)
@@ -374,7 +395,7 @@ class CharOwn : Fragment() {
                     OperatorPosterRenderer(appContext).render(poster) { progress ->
                         withContext(Dispatchers.Main.immediate) {
                             if (_binding != null) {
-                                progressText.text = when (progress) {
+                                progressView.setMessage(when (progress) {
                                     is OperatorPosterProgress.LoadingResources -> getString(
                                         R.string.operator_poster_loading_progress,
                                         progress.completed,
@@ -382,7 +403,7 @@ class CharOwn : Fragment() {
                                     )
                                     OperatorPosterProgress.Drawing ->
                                         getString(R.string.operator_poster_drawing)
-                                }
+                                })
                             }
                         }
                     }
@@ -400,7 +421,7 @@ class CharOwn : Fragment() {
                 posterJob = null
                 posterLoadingDialog?.dismiss()
                 posterLoadingDialog = null
-                (activity as? CharAssets)?.setExportEnabled(true)
+                (activity as? CharAssets)?.setShareEnabled(true)
             }
         }
     }
@@ -428,11 +449,11 @@ class CharOwn : Fragment() {
             val uri = runCatching {
                 withContext(Dispatchers.IO) {
                     val directory = File(context.cacheDir, "operator_posters")
-                    check(directory.exists() || directory.mkdirs()) { "无法创建分享缓存" }
+                    check(directory.exists() || directory.mkdirs()) { getString(R.string.error_share_cache_create) }
                     val file = File(directory, "${safeFileName()}_six_star_e2.png")
                     file.outputStream().use { output ->
                         check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                            "图片编码失败"
+                            getString(R.string.error_image_encode)
                         }
                     }
                     FileProvider.getUriForFile(
@@ -477,6 +498,7 @@ class CharOwn : Fragment() {
     private fun setUpObserver() {
         model.charsList.observe(viewLifecycleOwner) { value ->
             adapter.refreshData(value)
+            renderFilterLabel()
             val scrollState = pendingScrollState
             if (scrollState != null) {
                 binding.RecyclerView.layoutManager?.onRestoreInstanceState(scrollState)
@@ -488,12 +510,6 @@ class CharOwn : Fragment() {
         }
         model.statistic.observe(viewLifecycleOwner) { statistic ->
             headerAdapter.submitStatistic(statistic)
-        }
-        model.currentAccount.observe(viewLifecycleOwner) { account ->
-            headerAdapter.submitAccount(account)
-        }
-        model.accountAvatarUrl.observe(viewLifecycleOwner) { avatarUrl ->
-            headerAdapter.submitAccountAvatar(avatarUrl)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -516,15 +532,15 @@ class CharOwn : Fragment() {
         val filter2 = id2.takeIf { it != View.NO_ID }
             ?.let { levelRadioGroup.findViewById<View>(it) }
             ?.let { levelRadioGroup.indexOfChild(it) }
-            ?.let { CharModel.EvolveFilter.entries.getOrNull(it + 1) }
-            ?: CharModel.EvolveFilter.ALL
+            ?.let { CharViewModel.EvolveFilter.entries.getOrNull(it + 1) }
+            ?: CharViewModel.EvolveFilter.ALL
 
         val id3 = rarityRadioGroup.getCheckedRadioButtonId()
         val filter3 = id3.takeIf { it != View.NO_ID }
             ?.let { rarityRadioGroup.findViewById<View>(it) }
             ?.let { rarityRadioGroup.indexOfChild(it) }
-            ?.let { CharModel.RarityFilter.entries.getOrNull(it + 1) }
-            ?: CharModel.RarityFilter.ALL
+            ?.let { CharViewModel.RarityFilter.entries.getOrNull(it + 1) }
+            ?: CharViewModel.RarityFilter.ALL
 
         scrollToTopOnNextData = true
         model.applyFilter(filter1, filter2, filter3)
@@ -533,12 +549,12 @@ class CharOwn : Fragment() {
 
     private fun renderFilterLabel() {
         val filter = model.currentFilter
-        val count = listOf(
+        val active = listOf(
             filter.profession != null,
-            filter.evolve != CharModel.EvolveFilter.ALL,
-            filter.rarity != CharModel.RarityFilter.ALL,
-        ).count { it }
-        headerAdapter.submitFilterCount(count)
+            filter.evolve != CharViewModel.EvolveFilter.ALL,
+            filter.rarity != CharViewModel.RarityFilter.ALL,
+        ).any { it }
+        headerAdapter.submitFilterCount(if (active) model.charsList.value?.size ?: 0 else -1)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -546,6 +562,7 @@ class CharOwn : Fragment() {
             KEY_SCROLL_STATE,
             binding.RecyclerView.layoutManager?.onSaveInstanceState(),
         )
+        outState.putBoolean("show_missing", showingMissing)
         super.onSaveInstanceState(outState)
     }
 
@@ -556,11 +573,11 @@ class CharOwn : Fragment() {
                 profRadioGroup.getChildAt(index)?.let { profRadioGroup.check(it.id) }
             }
         }
-        if (filter.evolve != CharModel.EvolveFilter.ALL) {
+        if (filter.evolve != CharViewModel.EvolveFilter.ALL) {
             levelRadioGroup.getChildAt(filter.evolve.ordinal - 1)
                 ?.let { levelRadioGroup.check(it.id) }
         }
-        if (filter.rarity != CharModel.RarityFilter.ALL) {
+        if (filter.rarity != CharViewModel.RarityFilter.ALL) {
             rarityRadioGroup.getChildAt(filter.rarity.ordinal - 1)
                 ?.let { rarityRadioGroup.check(it.id) }
         }
@@ -575,13 +592,13 @@ class CharOwn : Fragment() {
                 binding.Level.text = item.level.toString()
 
                 binding.Profession.setImageResource(
-                    profIconMap[item.profession] ?: R.drawable.skill_icon_default
+                    profIconMap[item.profession] ?: 0
                 )
                 binding.Potential.setImageResource(
-                    potentialIconMap[item.potentialRank] ?: R.drawable.skill_icon_default
+                    potentialIconMap[item.potentialRank] ?: 0
                 )
                 binding.Evolve.setImageResource(
-                    evolveIconMap[item.evolvePhase] ?: R.drawable.skill_icon_default
+                    evolveIconMap[item.evolvePhase] ?: 0
                 )
 
                 val colorId = rarityColorMap[item.rarity + 1] ?: R.color.red
@@ -671,7 +688,7 @@ class CharOwn : Fragment() {
     }
 
     override fun onDestroyView() {
-        (activity as? CharAssets)?.registerExportAction(null)
+        (activity as? CharAssets)?.setShareAction(null)
         posterJob?.cancel()
         posterJob = null
         posterLoadingDialog?.dismiss()

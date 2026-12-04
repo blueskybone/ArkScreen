@@ -1,51 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/PreferenceRow.Detail"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingStart="20dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="20dp"
-    android:id="@+id/Layout"
-    android:paddingBottom="12dp">
-
+    android:id="@+id/Layout">
     <ImageView
+        style="@style/PreferenceRowIcon"
         android:id="@+id/Icon"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_gravity="center"
-        android:layout_marginEnd="16dp"
         android:contentDescription="@null"
-        android:src="@drawable/ic_tags"
-        app:tint="?attr/colorOnSurface" />
-
+        android:src="@drawable/ic_tags" />
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_weight="1"
         android:orientation="vertical">
-
         <TextView
+            style="@style/PreferenceRowTitle"
             android:id="@+id/Title"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/PreferenceTitle"
-            android:textStyle="bold" />
-
+            android:layout_height="wrap_content" />
         <TextView
+            style="@style/PreferenceRowValue.Detail"
             android:id="@+id/Value"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="13sp" />
-
+            android:maxLines="2"
+            android:ellipsize="end" />
     </LinearLayout>
-
-    <androidx.appcompat.widget.SwitchCompat
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:saveEnabled="false"
         android:id="@+id/Switch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
-
 </LinearLayout>

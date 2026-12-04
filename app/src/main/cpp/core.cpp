@@ -46,8 +46,8 @@ namespace arkscreen {
     // 精度更高。
     void ResizeLiner(Bitmap8 &src, Bitmap8 &dst, Size size) {
 
-        if ( size.width <= 0 || size.height <= 0) {
-            return;
+        if (!src.data || !src.cols || !src.rows || !size.width || !size.height) {
+            throw std::invalid_argument("Invalid resize");
         }
 
         double src_x , src_y;
@@ -67,10 +67,12 @@ namespace arkscreen {
                 double src_x_2 = src_x_1 + 1;
                 double src_y_1 = floor(src_y);
                 double src_y_2 = src_y_1 + 1;
-                size_t px = (src_x_2 - src_x) * (src_y_2 - src_y) * (*(src.at(src_y_1, src_x_1))) +
-                            (src_x - src_x_1) * (src_y - src_y_1) * (*(src.at(src_y_2, src_x_2))) +
-                            (src_x_2 - src_x) * (src_y - src_y_1) * (*(src.at(src_y_2, src_x_1))) +
-                            (src_x - src_x_1) * (src_y_2 - src_y) * (*(src.at(src_y_1, src_x_2)));
+                const size_t x1 = static_cast<size_t>(src_x_1), y1 = static_cast<size_t>(src_y_1);
+                const size_t x2 = std::min(x1 + 1, src.cols - 1), y2 = std::min(y1 + 1, src.rows - 1);
+                size_t px = (src_x_2 - src_x) * (src_y_2 - src_y) * (*(src.at(y1, x1))) +
+                            (src_x - src_x_1) * (src_y - src_y_1) * (*(src.at(y2, x2))) +
+                            (src_x_2 - src_x) * (src_y - src_y_1) * (*(src.at(y2, x1))) +
+                            (src_x - src_x_1) * (src_y_2 - src_y) * (*(src.at(y1, x2)));
                 *(dst.at(i, j)) = Bin(px, 127, THRESH_BINARY);
             }
         }
@@ -100,6 +102,7 @@ namespace arkscreen {
         uint red, green, blue;
         uchar dst_color;
         for (size_t i = 0; i < cols * rows; i++) {
+            data_src_ptr = reinterpret_cast<uint32_t *>(reinterpret_cast<uchar *>(src_data) + (i / cols) * src_info.stride) + i % cols;
             src_color = *data_src_ptr;
             red = (src_color & 0x00ff0000) >> 16;
             green = (src_color & 0x0000ff00) >> 8;
