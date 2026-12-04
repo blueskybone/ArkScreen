@@ -157,7 +157,7 @@ class Function : Fragment() {
         binding.RecoverySettings.Title.setText(R.string.recovery_settings_entry)
         binding.RecoverySettings.Icon.setImageResource(R.drawable.ic_recovery_settings)
         binding.RecoveryPermissions.setOnClickListener {
-            PreferenceDialog(requireContext()).add(R.string.notify_permission, R.string.notify_permission_detail) {
+            PreferenceDialog(requireContext()).add(R.string.notify_permission, R.string.notify_permission_recovery_detail) {
                 (activity as? MainActivity)?.openNotificationSettings(requireContext())
             }.show()
         }
@@ -218,7 +218,7 @@ class Function : Fragment() {
                 R.string.overlay_permission_detail
             ) {
                 (activity as MainActivity?)?.jumpToPermission(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-            }.add(R.string.notify_permission, R.string.notify_permission_detail) {
+            }.add(R.string.notify_permission, R.string.notify_permission_recruit_detail) {
                 (activity as MainActivity?)?.openNotificationSettings(requireContext())
             }.show()
         }
@@ -238,7 +238,7 @@ class Function : Fragment() {
                 R.string.open_auto_start_settings_detail
             ) {
                 openAutoStartSettings(requireContext())
-            }.add(R.string.notify_permission, R.string.notify_permission_detail) {
+            }.add(R.string.notify_permission, R.string.notify_permission_attendance_detail) {
                 (activity as MainActivity?)?.openNotificationSettings(requireContext())
             }.show()
         }
