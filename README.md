@@ -1,37 +1,65 @@
 # ArkScreen - 公招助手
 
+<p align="center">
+  <img src="docs/images/app-icon.svg" alt="公招助手应用图标" width="128" height="128">
+</p>
+
+明日方舟与终末地的日常数据助手，支持公招识别、实时数据、干员资产、寻访统计与桌面组件。
+
+[![最新版本](https://img.shields.io/github/v/release/blueskybone/ArkScreen?label=Release)](https://github.com/blueskybone/ArkScreen/releases/latest) [![下载量](https://img.shields.io/github/downloads/blueskybone/ArkScreen/total?label=Downloads)](https://github.com/blueskybone/ArkScreen/releases) ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+
+[下载最新版](https://github.com/blueskybone/ArkScreen/releases/latest) · [公招使用演示](https://www.bilibili.com/video/BV1624y1q7Cv) · [问题反馈](https://github.com/blueskybone/ArkScreen/issues)
+
+## 界面预览
+
+| 明日方舟首页 | 终末地首页 | 明日方舟实时数据 | 终末地实时数据 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/home-arknights.png" alt="明日方舟首页" width="220"> | <img src="docs/images/home-endfield.png" alt="终末地首页" width="220"> | <img src="docs/images/realtime-arknights.png" alt="明日方舟实时数据" width="220"> | <img src="docs/images/realtime-endfield.png" alt="终末地实时数据" width="220"> |
+
+<p align="center">
+  <img src="docs/images/recruit-overlay.jpg" alt="游戏内公招识别悬浮窗" width="600">
+</p>
+
+
 ## 主要功能
 
-| 功能 | 说明 |
-| --- | --- |
-| 快速公招 | 在游戏内截图识别公招标签，也可以手动选择标签计算结果 |
-| 实时数据 | 查看理智、无人机、公招、会客室和训练室等状态 |
-| 桌面组件 | 提供 1×1、1×2、2×2 和 2×3 组件，支持多种布局与视觉主题 |
-| 自动签到 | 支持明日方舟与终末地森空岛签到，也可以手动一键签到 |
-| 干员资产 | 查看持有、练度、潜能、模组和未获取干员，并生成分享图片 |
-| 寻访统计 | 支持官服与 B 服记录同步、统计报告、原始记录和本地导入导出 |
+### 游戏数据
+
+- 首页可切换明日方舟与终末地，进入对应游戏的数据页面。
+- 实时查看明日方舟理智、无人机、公招、会客室和训练室等状态，以及终末地实时数据。
+- 查看干员数据。明日方舟支持练度、潜能、模组、未获取干员查询与分享图片生成。
+- 明日方舟寻访支持官服与 B 服同步、统计报告、原始记录查看和本地导入导出；终末地支持角色与武器寻访统计。
+
+### 快速公招
+
+- 在游戏内截图识别公招标签，或手动选择标签计算结果。
+- 支持自动模式，可调整悬浮窗与悬浮球外观。
+
+### 桌面组件与签到
+
+- 提供 1×1、1×2、2×2 和 2×3 桌面组件，支持多账号、多种布局与视觉主题。
+- 可调整组件字体大小、透明度等外观设置。
+- 支持明日方舟与终末地森空岛自动签到，也可以手动一键签到。
+
+### 恢复提醒（实验功能）
+
+* 支持明日方舟设置默认账号的恢复提醒，包括理智、专精等数据，目前需要配合桌面组件使用，且关闭省流模式。
 
 ## 快速开始
 
 1. 从 [GitHub Releases](https://github.com/blueskybone/ArkScreen/releases) 下载并安装最新版本。
-2. 在首页账号管理中添加森空岛账号，用于实时数据、干员资产和签到。
-3. 如果需要寻访统计，请在寻访页面单独添加寻访记录账号。
+2. 在首页账号管理中添加森空岛账号，切换到明日方舟或终末地，查看对应游戏的实时数据与干员资产。
+3. 如果需要明日方舟寻访统计，请单独添加寻访记录账号；终末地寻访统计使用森空岛账号下的终末地角色。
 4. 进入“功能”页面，根据需要开启快速公招、自动签到和桌面组件，并授予对应权限。
-
-快速公招演示：[哔哩哔哩视频](https://www.bilibili.com/video/BV1624y1q7Cv)
-
-历史功能介绍：[NGA 链接](https://ngabbs.com/read.php?tid=37670963)
-
-QQ交流群：`924153470`
 
 ## 账号说明
 
-应用内存在两套相互独立的账号：
+应用内的森空岛账号与明日方舟寻访记录账号相互独立。
 
-| 账号 | 用途 | 凭证关系 |
-| --- | --- | --- |
-| 森空岛账号 | 明日方舟实时数据、干员资产、明日方舟／终末地签到 | 独立 |
-| 寻访记录账号 | 同步与统计明日方舟寻访记录 | 独立 |
+| 账号 | 用途 |
+| --- | --- |
+| 森空岛账号 | 明日方舟与终末地实时数据、干员资产和签到，以及终末地寻访统计 |
+| 寻访记录账号 | 同步与统计明日方舟寻访记录 |
 
 账号凭证保存在应用本地。请不要向他人分享应用数据、备份文件或包含敏感信息的调试内容。
 
@@ -66,11 +94,18 @@ QQ交流群：`924153470`
 
 ## 最新版本
 
-### 2.3.0 · 2026-08-14
+### 2.4.0
 
-- 重构应用架构、主要数据链路和快速公招截图识别流程。
-- 重做桌面组件，增加多种尺寸、信息布局和视觉主题。
-- 完善自动签到、账号管理、离线错误提示与日志安全。
-- 增加寻访记录导入导出、干员资产图片分享和日志管理。
+- 新增首页游戏切换，支持明日方舟与终末地。
+- 新增终末地实时数据、干员资产和寻访统计。
+- 桌面组件支持多账号，增加字体大小、透明度等外观调整。
+- 快速公招新增自动模式，支持调整悬浮窗与悬浮球外观。
+- 调整首页及主要功能页面的 UI 与交互。
 
 完整版本记录请查看 [CHANGELOG.md](CHANGELOG.md)。
+
+## 交流与反馈
+
+- 使用问题与建议可提交至 [GitHub Issues](https://github.com/blueskybone/ArkScreen/issues)。
+- QQ 交流群为 `924153470`。
+- 历史功能介绍可查看 [NGA 帖子](https://ngabbs.com/read.php?tid=37670963)。
