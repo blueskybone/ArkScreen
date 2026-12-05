@@ -1,28 +1,28 @@
 package com.blueskybone.arkscreen.ui.recruit
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.domain.model.ConfigType
+import com.blueskybone.arkscreen.domain.model.ResourceSyncStatus
 import com.blueskybone.arkscreen.domain.repository.GameResourceRepository
 import com.blueskybone.arkscreen.domain.service.RecruitDatabaseProvider
-import com.blueskybone.arkscreen.domain.model.ResourceSyncStatus
 import com.blueskybone.arkscreen.domain.usecase.recruit.CalcResultUseCase
 import com.blueskybone.arkscreen.ui.UiStatus
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 import timber.log.Timber
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Created by blueskybone

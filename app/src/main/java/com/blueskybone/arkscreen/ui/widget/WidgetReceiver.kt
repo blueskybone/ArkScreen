@@ -1,15 +1,11 @@
 package com.blueskybone.arkscreen.ui.widget
 
-import com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.platform.widget.WidgetRefreshWorker
 import com.blueskybone.arkscreen.platform.widget.WidgetUpdateDispatcher
+import com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler
 import com.hjq.toast.Toaster
 import timber.log.Timber
 

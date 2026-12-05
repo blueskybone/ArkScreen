@@ -6,30 +6,27 @@ import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.blueskybone.arkscreen.ui.common.showChoicePopup
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.databinding.ActivityWidgetTemplateLabBinding
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.platform.widget.WidgetUpdateDispatcher
+import com.blueskybone.arkscreen.ui.common.showChoicePopup
 import com.blueskybone.arkscreen.ui.widget.model.WidgetVisualStyle
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.hjq.toast.Toaster
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /** One editor for launcher configuration and in-app per-widget appearance. */
 class WidgetTemplateLabActivity : AppCompatActivity() {

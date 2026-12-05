@@ -1,13 +1,12 @@
 package com.blueskybone.arkscreen.ui.recruit.floating
 
-import com.blueskybone.arkscreen.platform.recruit.screenshot.RecruitResultSink
-import com.blueskybone.arkscreen.domain.model.settings.RecruitModeSetting
 import android.content.Context
 import androidx.annotation.StringRes
-import com.blueskybone.arkscreen.domain.model.recruit.RecruitResult
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
-import com.blueskybone.arkscreen.ui.recruit.floating.FloatWindowController
+import com.blueskybone.arkscreen.domain.model.recruit.RecruitResult
+import com.blueskybone.arkscreen.domain.model.settings.RecruitModeSetting
+import com.blueskybone.arkscreen.platform.recruit.screenshot.RecruitResultSink
 import com.hjq.toast.Toaster
 
 class RecruitResultDisplayer(

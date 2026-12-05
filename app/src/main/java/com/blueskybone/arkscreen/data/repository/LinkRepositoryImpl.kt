@@ -1,8 +1,8 @@
 package com.blueskybone.arkscreen.data.repository
 
+import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.data.local.room.dao.LinkDao
 import com.blueskybone.arkscreen.data.repository.mapper.LinkMapper
-import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.domain.model.link.Link
 import com.blueskybone.arkscreen.domain.repository.LinkRepository
 import kotlinx.coroutines.CoroutineDispatcher

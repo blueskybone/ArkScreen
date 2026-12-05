@@ -1,14 +1,13 @@
 package com.blueskybone.arkscreen.ui.main.common
 
-import androidx.appcompat.widget.ListPopupWindow
-import androidx.core.content.ContextCompat
-import androidx.core.view.doOnDetach
-import androidx.core.widget.TextViewCompat
-import com.blueskybone.arkscreen.ui.common.showChoicePopup
 import android.content.Context
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.widget.ListPopupWindow
+import androidx.core.content.ContextCompat
+import androidx.core.view.doOnDetach
+import androidx.core.widget.TextViewCompat
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.preference.Preference
 import com.blueskybone.arkscreen.databinding.PreferenceBinding
@@ -18,6 +17,7 @@ import com.blueskybone.arkscreen.databinding.PreferenceSwitchBinding
 import com.blueskybone.arkscreen.databinding.PreferenceValueBinding
 import com.blueskybone.arkscreen.ui.common.bindinginfo.ListInfo
 import com.blueskybone.arkscreen.ui.common.bindinginfo.TextInfo
+import com.blueskybone.arkscreen.ui.common.showChoicePopup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 

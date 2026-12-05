@@ -1,12 +1,5 @@
 package com.blueskybone.arkscreen.ui.main
 
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.lifecycle.lifecycleScope
-import com.blueskybone.arkscreen.domain.repository.AccountRepository
-import com.blueskybone.arkscreen.domain.usecase.realtime.GetRealTimeUseCase
-import com.blueskybone.arkscreen.platform.notification.RecoveryReminderController
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -22,37 +15,43 @@ import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.net.toUri
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
-import com.blueskybone.arkscreen.platform.schedule.AttendanceAlarmController
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.DialogTimepickerBinding
 import com.blueskybone.arkscreen.databinding.FragmentDashboardBinding
-import com.blueskybone.arkscreen.ui.common.bindinginfo.RecruitMode
+import com.blueskybone.arkscreen.domain.repository.AccountRepository
+import com.blueskybone.arkscreen.domain.usecase.realtime.GetRealTimeUseCase
+import com.blueskybone.arkscreen.platform.notification.RecoveryReminderController
+import com.blueskybone.arkscreen.platform.schedule.AttendanceAlarmController
+import com.blueskybone.arkscreen.platform.time.TimeUtils
+import com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler
 import com.blueskybone.arkscreen.ui.common.bindinginfo.ScDelay
 import com.blueskybone.arkscreen.ui.common.bindinginfo.SetAtdTime
 import com.blueskybone.arkscreen.ui.common.bindinginfo.WidgetUpdateFreq
-import com.blueskybone.arkscreen.ui.common.view.PreferenceDialog
 import com.blueskybone.arkscreen.ui.common.view.InfoStatusTone
+import com.blueskybone.arkscreen.ui.common.view.PreferenceDialog
 import com.blueskybone.arkscreen.ui.common.view.attendedToday
 import com.blueskybone.arkscreen.ui.common.view.renderInfoStatus
 import com.blueskybone.arkscreen.ui.main.common.PreferenceBinder
-import com.blueskybone.arkscreen.ui.widget.WidgetTemplateLabActivity
 import com.blueskybone.arkscreen.ui.widget.WidgetNext1
 import com.blueskybone.arkscreen.ui.widget.WidgetNext2
 import com.blueskybone.arkscreen.ui.widget.WidgetNext3
 import com.blueskybone.arkscreen.ui.widget.WidgetNext4
-import com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler
-import com.blueskybone.arkscreen.platform.time.TimeUtils
+import com.blueskybone.arkscreen.ui.widget.WidgetTemplateLabActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
-import java.util.Locale
 import timber.log.Timber
+import java.util.Locale
 
 /**
  *   Created by blueskybone

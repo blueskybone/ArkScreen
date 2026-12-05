@@ -1,12 +1,11 @@
 package com.blueskybone.arkscreen.ui.character
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.data.network.resolveUrl
 import com.blueskybone.arkscreen.domain.model.ConfigType
@@ -15,26 +14,27 @@ import com.blueskybone.arkscreen.domain.model.operator.Operator
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.domain.repository.GameResourceRepository
 import com.blueskybone.arkscreen.domain.service.TextTranslator
+import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountSkUseCase
+import com.blueskybone.arkscreen.domain.usecase.operator.BuildOperatorPosterUseCase
 import com.blueskybone.arkscreen.domain.usecase.operator.GetCharAssetsUseCase
 import com.blueskybone.arkscreen.domain.usecase.operator.GetCharMissUseCase
-import com.blueskybone.arkscreen.domain.usecase.operator.BuildOperatorPosterUseCase
 import com.blueskybone.arkscreen.domain.usecase.operator.OperatorPoster
-import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountSkUseCase
 import com.blueskybone.arkscreen.ui.UiStatus
 import com.blueskybone.arkscreen.ui.character.adapter.ViewType
 import com.blueskybone.arkscreen.ui.character.model.CharStatistic
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.lastOrNull
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 import timber.log.Timber
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Created by blueskybone

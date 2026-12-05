@@ -2,11 +2,11 @@ package com.blueskybone.arkscreen.ui.gacha
 
 import android.os.Bundle
 import android.os.Parcelable
-import androidx.core.os.BundleCompat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope

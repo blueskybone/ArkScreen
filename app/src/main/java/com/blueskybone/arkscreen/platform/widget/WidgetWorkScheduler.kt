@@ -1,18 +1,16 @@
 package com.blueskybone.arkscreen.platform.widget
 
-import com.blueskybone.arkscreen.domain.model.settings.WidgetUpdateFrequencySetting
 import android.content.Context
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
-import com.blueskybone.arkscreen.platform.widget.WidgetRefreshWorker
-import com.blueskybone.arkscreen.platform.widget.WidgetUpdateDispatcher
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
+import com.blueskybone.arkscreen.domain.model.settings.WidgetUpdateFrequencySetting
 import org.koin.java.KoinJavaComponent.getKoin
-import java.util.concurrent.TimeUnit
 import timber.log.Timber
+import java.util.concurrent.TimeUnit
 
 object WidgetWorkScheduler {
     const val WORKER_NAME = "WidgetRefreshWorker"

@@ -2,8 +2,8 @@ package com.blueskybone.arkscreen.ui.account.common
 
 import android.view.View
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.domain.model.account.AccountEf
 import com.blueskybone.arkscreen.domain.model.account.Account
+import com.blueskybone.arkscreen.domain.model.account.AccountEf
 import com.blueskybone.arkscreen.ui.common.showChoicePopup
 
 fun <T : Account> showAccountChoices(

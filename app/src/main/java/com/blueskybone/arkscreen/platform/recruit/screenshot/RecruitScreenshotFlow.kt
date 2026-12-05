@@ -1,13 +1,13 @@
 package com.blueskybone.arkscreen.platform.recruit.screenshot
 
-import com.blueskybone.arkscreen.domain.model.recruit.AutoRecruitSession
 import android.graphics.Bitmap
 import android.os.SystemClock
 import com.blueskybone.arkscreen.R
+import com.blueskybone.arkscreen.domain.model.recruit.AutoRecruitSession
 import com.blueskybone.arkscreen.domain.usecase.recruit.CalcResultUseCase
+import com.blueskybone.arkscreen.platform.recruit.ocr.RecruitTagRecognizer
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotError
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotStartSource
-import com.blueskybone.arkscreen.platform.recruit.ocr.RecruitTagRecognizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber

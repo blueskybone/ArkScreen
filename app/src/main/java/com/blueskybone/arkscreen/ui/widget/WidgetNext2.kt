@@ -1,10 +1,10 @@
 package com.blueskybone.arkscreen.ui.widget
 
 import android.content.Context
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import android.view.View
 import android.widget.RemoteViews
 import com.blueskybone.arkscreen.R
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoType
 
 /** 支持单信息布局和固定紧凑布局切换的 1x2 桌面组件。 */

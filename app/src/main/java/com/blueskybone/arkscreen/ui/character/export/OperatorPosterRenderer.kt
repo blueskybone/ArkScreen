@@ -24,8 +24,8 @@ import com.blueskybone.arkscreen.domain.usecase.operator.OperatorPoster
 import com.blueskybone.arkscreen.ui.character.evolveIconMap
 import com.blueskybone.arkscreen.ui.character.potentialIconMap
 import com.blueskybone.arkscreen.ui.character.profIconMap
-import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit

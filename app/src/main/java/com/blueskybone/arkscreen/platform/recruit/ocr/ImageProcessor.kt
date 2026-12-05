@@ -1,8 +1,8 @@
 package com.blueskybone.arkscreen.platform.recruit.ocr
 
-import com.blueskybone.arkscreen.R
 import android.content.Context
 import android.graphics.Bitmap
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.domain.service.TextTranslator
 import com.blueskybone.arkscreen.util.cacheAssetFile
 import timber.log.Timber

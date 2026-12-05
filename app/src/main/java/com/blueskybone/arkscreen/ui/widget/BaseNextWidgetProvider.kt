@@ -1,39 +1,37 @@
 package com.blueskybone.arkscreen.ui.widget
 
-import com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler
-import com.blueskybone.arkscreen.domain.usecase.widget.WidgetAccountResolver
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import android.content.Intent
+import android.os.SystemClock
 import android.widget.RemoteViews
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.data.local.pref.WidgetTemplatePrefManager
 import com.blueskybone.arkscreen.domain.model.account.AccountType
 import com.blueskybone.arkscreen.domain.model.cache.CacheAccountInfo
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.domain.repository.AttendanceStateRepository
-import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoItem
+import com.blueskybone.arkscreen.domain.service.AppClock
+import com.blueskybone.arkscreen.platform.time.TimeUtils
+import com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler
 import com.blueskybone.arkscreen.ui.widget.model.WidgetCompactInfoMapper
 import com.blueskybone.arkscreen.ui.widget.model.WidgetCompactItem
+import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoItem
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoMapper
-import com.blueskybone.arkscreen.domain.service.AppClock
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoState
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoType
 import com.blueskybone.arkscreen.ui.widget.model.WidgetPalette
 import com.blueskybone.arkscreen.ui.widget.model.WidgetVisualStyle
-import com.blueskybone.arkscreen.platform.time.TimeUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.koin.java.KoinJavaComponent.getKoin
 import timber.log.Timber
-import android.os.SystemClock
 
 data class NextWidgetRenderData(
     val items: List<WidgetInfoItem>,

@@ -1,10 +1,10 @@
 package com.blueskybone.arkscreen.ui.recruit.adapter
 
 import android.view.ViewGroup
-import com.blueskybone.arkscreen.R
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.ui.recruit.TagItem
 
 class TagAdapter(

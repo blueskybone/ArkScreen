@@ -14,8 +14,8 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.get
 import androidx.fragment.app.Fragment
@@ -31,14 +31,14 @@ import com.blueskybone.arkscreen.databinding.ActivityMainBinding
 import com.blueskybone.arkscreen.platform.installer.ApkInstaller
 import com.blueskybone.arkscreen.platform.notification.DownloadNotificationController
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import org.koin.java.KoinJavaComponent.getKoin
+import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.java.KoinJavaComponent.getKoin
 import timber.log.Timber
 
 

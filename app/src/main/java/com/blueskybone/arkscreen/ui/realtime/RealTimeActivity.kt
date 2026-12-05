@@ -1,22 +1,24 @@
 package com.blueskybone.arkscreen.ui.realtime
 
-import com.blueskybone.arkscreen.ui.account.common.bindAccount
-import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
-import androidx.appcompat.widget.ListPopupWindow
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.ListPopupWindow
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.Lifecycle
 import coil.load
-import com.blueskybone.arkscreen.util.launchApp
 import com.blueskybone.arkscreen.databinding.ActivityRealTimeBinding
 import com.blueskybone.arkscreen.databinding.InfoCardBinding
 import com.blueskybone.arkscreen.databinding.InfoCardCompactBinding
 import com.blueskybone.arkscreen.databinding.ItemRealtimeTrainingBinding
+import com.blueskybone.arkscreen.ui.account.AccountMngActivity
+import com.blueskybone.arkscreen.ui.account.LoginWeb
+import com.blueskybone.arkscreen.ui.account.common.bindAccount
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
+import com.blueskybone.arkscreen.ui.common.LogManagerActivity
 import com.blueskybone.arkscreen.ui.common.bindinginfo.DataInfo
 import com.blueskybone.arkscreen.ui.common.bindinginfo.Dormitories
 import com.blueskybone.arkscreen.ui.common.bindinginfo.Labor
@@ -26,15 +28,12 @@ import com.blueskybone.arkscreen.ui.common.bindinginfo.Recruit
 import com.blueskybone.arkscreen.ui.common.bindinginfo.RecruitRefresh
 import com.blueskybone.arkscreen.ui.common.bindinginfo.Tired
 import com.blueskybone.arkscreen.ui.common.bindinginfo.Trading
-import com.blueskybone.arkscreen.ui.account.AccountMngActivity
-import com.blueskybone.arkscreen.ui.common.LogManagerActivity
-import com.blueskybone.arkscreen.util.copyToClipboard
-import com.blueskybone.arkscreen.ui.account.LoginWeb
 import com.blueskybone.arkscreen.ui.realtime.model.RealTimeUi
+import com.blueskybone.arkscreen.util.copyToClipboard
+import com.blueskybone.arkscreen.util.launchApp
 import com.hjq.toast.Toaster
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import kotlinx.coroutines.launch
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /**
  *   Created by blueskybone

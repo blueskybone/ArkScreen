@@ -4,19 +4,19 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import androidx.core.content.ContextCompat
 import coil.load
-import com.blueskybone.arkscreen.ui.gacha.gachaPullColor
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.network.avatarUrl
 import com.blueskybone.arkscreen.databinding.ItemGachaCardBinding
 import com.blueskybone.arkscreen.databinding.ItemGachaRecordsBinding
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
+import com.blueskybone.arkscreen.ui.gacha.gachaPullColor
 import com.blueskybone.arkscreen.ui.gacha.model.GachaPool
 import com.blueskybone.arkscreen.ui.gacha.model.Record
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
 import java.net.URLEncoder
 
 /**

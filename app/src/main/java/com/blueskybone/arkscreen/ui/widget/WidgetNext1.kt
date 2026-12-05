@@ -1,9 +1,9 @@
 package com.blueskybone.arkscreen.ui.widget
 
 import android.content.Context
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import android.widget.RemoteViews
 import com.blueskybone.arkscreen.R
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoType
 
 /** 使用新版模板模型渲染的 1x1 桌面组件。 */

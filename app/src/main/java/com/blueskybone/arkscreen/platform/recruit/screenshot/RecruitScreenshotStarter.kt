@@ -1,15 +1,15 @@
 package com.blueskybone.arkscreen.platform.recruit.screenshot
 
-import com.blueskybone.arkscreen.domain.model.recruit.AutoRecruitSession
 import android.content.Context
 import android.provider.Settings
 import com.blueskybone.arkscreen.R
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
+import com.blueskybone.arkscreen.domain.model.recruit.AutoRecruitSession
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotCaptureService
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotPermissionActivity
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotSession
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotStartSource
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotTaskFlowStore
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.hjq.toast.Toaster
 import timber.log.Timber
 

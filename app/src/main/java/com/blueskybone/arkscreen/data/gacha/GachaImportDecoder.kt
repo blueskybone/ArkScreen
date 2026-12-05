@@ -2,7 +2,6 @@ package com.blueskybone.arkscreen.data.gacha
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
-import java.math.BigDecimal
 import java.math.RoundingMode
 
 /**

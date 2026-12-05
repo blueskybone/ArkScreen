@@ -1,7 +1,7 @@
 package com.blueskybone.arkscreen.domain.usecase.gacha
 
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldRecordProgress
 import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaRecord
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldRecordProgress
 
 /** Input is newest-first; count before applying display filters. */
 fun calculateEndfieldRecordProgress(records: List<EndfieldGachaRecord>): List<EndfieldRecordProgress> {

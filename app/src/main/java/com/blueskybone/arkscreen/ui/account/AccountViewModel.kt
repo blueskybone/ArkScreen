@@ -1,10 +1,9 @@
 package com.blueskybone.arkscreen.ui.account
 
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.domain.model.account.Account
 import com.blueskybone.arkscreen.domain.model.account.AccountEf
 import com.blueskybone.arkscreen.domain.model.account.AccountGc
@@ -12,8 +11,9 @@ import com.blueskybone.arkscreen.domain.model.account.AccountSk
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountGcUseCase
 import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountSkUseCase
-import com.blueskybone.arkscreen.ui.account.model.AccountItemUiModel
 import com.blueskybone.arkscreen.ui.UiStatus
+import com.blueskybone.arkscreen.ui.account.model.AccountItemUiModel
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -21,11 +21,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 import timber.log.Timber
+import kotlin.coroutines.cancellation.CancellationException
 
 class AccountViewModel(
     private val repo: AccountRepository,

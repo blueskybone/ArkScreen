@@ -1,7 +1,13 @@
 package com.blueskybone.arkscreen.ui.gacha.export
 
 import android.content.Context
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.content.ContextCompat
@@ -14,7 +20,9 @@ import com.blueskybone.arkscreen.data.network.avatarUrl
 import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
 import com.blueskybone.arkscreen.ui.common.export.PosterBackground
 import com.blueskybone.arkscreen.ui.gacha.gachaPullColor
-import kotlinx.coroutines.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.net.URLEncoder

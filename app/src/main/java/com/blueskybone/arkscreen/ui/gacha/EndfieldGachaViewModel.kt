@@ -1,30 +1,30 @@
 package com.blueskybone.arkscreen.ui.gacha
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
-import com.blueskybone.arkscreen.ui.UiStatus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaRecord
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaPool
-import com.blueskybone.arkscreen.domain.repository.EndfieldGachaRepository
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.domain.model.account.AccountEf
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaPool
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaRecord
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
+import com.blueskybone.arkscreen.domain.repository.EndfieldGachaRepository
+import com.blueskybone.arkscreen.ui.UiStatus
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class EndfieldGachaUiState(
     val accounts: List<AccountEf> = emptyList(),

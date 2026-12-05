@@ -4,11 +4,10 @@ import android.content.Context
 import android.view.LayoutInflater
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.databinding.DialogInputBinding
-import com.blueskybone.arkscreen.domain.model.account.Account
+import com.blueskybone.arkscreen.ui.common.showDestructiveConfirmation
 import com.blueskybone.arkscreen.ui.common.view.MenuDialog
 import com.blueskybone.arkscreen.ui.common.view.configurePasswordLogin
 import com.blueskybone.arkscreen.ui.common.view.configureSingleInput
-import com.blueskybone.arkscreen.ui.common.showDestructiveConfirmation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**

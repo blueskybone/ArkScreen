@@ -1,20 +1,22 @@
 package com.blueskybone.arkscreen.ui.recruit
 
-import com.blueskybone.arkscreen.domain.model.settings.RecruitModeSetting
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.*
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.domain.model.recruit.RecruitOpe
 import com.blueskybone.arkscreen.domain.model.recruit.RecruitResult
+import com.blueskybone.arkscreen.domain.model.settings.RecruitModeSetting
 import com.blueskybone.arkscreen.ui.common.bindinginfo.RecruitMode
 import com.blueskybone.arkscreen.ui.common.showChoicePopup
-import com.blueskybone.arkscreen.ui.recruit.floating.FloatingAppearance
 import com.blueskybone.arkscreen.ui.recruit.floating.FloatWindowController
+import com.blueskybone.arkscreen.ui.recruit.floating.FloatingAppearance
 import com.google.android.material.slider.Slider
 import org.koin.android.ext.android.inject
 

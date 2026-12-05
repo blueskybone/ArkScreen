@@ -1,23 +1,29 @@
 package com.blueskybone.arkscreen.ui.widget
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
-import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
-import com.blueskybone.arkscreen.domain.model.attendance.AccountAttendanceState
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.domain.model.account.AccountType
+import com.blueskybone.arkscreen.domain.model.attendance.AccountAttendanceState
+import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.domain.repository.AttendanceStateRepository
 import com.blueskybone.arkscreen.domain.repository.SklandRepository
 import com.blueskybone.arkscreen.domain.repository.WidgetConfigRepository
 import com.blueskybone.arkscreen.domain.usecase.widget.WidgetAccountResolver
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class WidgetEditorUiState(

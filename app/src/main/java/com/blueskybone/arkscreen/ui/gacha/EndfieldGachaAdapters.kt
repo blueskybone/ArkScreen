@@ -1,7 +1,5 @@
 package com.blueskybone.arkscreen.ui.gacha
 
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldRecordProgress
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldPoolProgress
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,9 +7,11 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.databinding.ItemGachaRecordsTxtBinding
-import com.blueskybone.arkscreen.databinding.ItemEndfieldGachaPoolBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldGachaHitBinding
+import com.blueskybone.arkscreen.databinding.ItemEndfieldGachaPoolBinding
+import com.blueskybone.arkscreen.databinding.ItemGachaRecordsTxtBinding
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldPoolProgress
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldRecordProgress
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

@@ -1,13 +1,12 @@
 package com.blueskybone.arkscreen.ui.realtime
 
-import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
-import androidx.appcompat.widget.ListPopupWindow
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -17,16 +16,16 @@ import com.blueskybone.arkscreen.databinding.ActivityEndfieldRealtimeBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldRealtimeDomainBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldRealtimeOverviewStatBinding
 import com.blueskybone.arkscreen.databinding.ItemKeyValueBinding
-import com.blueskybone.arkscreen.domain.model.realtime.EndfieldProgress
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldPlayerProfile
+import com.blueskybone.arkscreen.domain.model.realtime.EndfieldProgress
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRealtimeSnapshot
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRecoverableValue
-import com.blueskybone.arkscreen.ui.account.AccountMngActivity
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
 import com.blueskybone.arkscreen.platform.time.TimeUtils.getRemainTimeStr
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
+import com.blueskybone.arkscreen.ui.account.AccountMngActivity
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import com.blueskybone.arkscreen.util.copyToClipboard
 import com.blueskybone.arkscreen.util.launchApp
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel

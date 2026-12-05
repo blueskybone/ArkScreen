@@ -1,17 +1,16 @@
 package com.blueskybone.arkscreen.ui.main.common
 
-import android.view.View
 import androidx.fragment.app.Fragment
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.databinding.DialogInputBinding
 import com.blueskybone.arkscreen.domain.model.link.Link
 import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountSkUseCase
+import com.blueskybone.arkscreen.ui.common.showDestructiveConfirmation
 import com.blueskybone.arkscreen.ui.common.view.configureLinkInput
 import com.blueskybone.arkscreen.ui.common.view.configurePasswordLogin
 import com.blueskybone.arkscreen.ui.common.view.configureSingleInput
 import com.blueskybone.arkscreen.ui.main.MainViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.blueskybone.arkscreen.ui.common.showDestructiveConfirmation
 import com.hjq.toast.Toaster
 
 /**

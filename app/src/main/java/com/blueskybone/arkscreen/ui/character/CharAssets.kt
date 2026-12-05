@@ -1,27 +1,27 @@
 package com.blueskybone.arkscreen.ui.character
 
-import com.blueskybone.arkscreen.ui.account.common.bindAccount
 import android.content.Intent
-import androidx.appcompat.widget.ListPopupWindow
-import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import android.os.Bundle
-import com.blueskybone.arkscreen.R
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.databinding.ActivityCharAssetsBinding
+import com.blueskybone.arkscreen.ui.UiStatus
 import com.blueskybone.arkscreen.ui.account.AccountMngActivity
 import com.blueskybone.arkscreen.ui.account.LoginWeb
+import com.blueskybone.arkscreen.ui.account.common.bindAccount
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import com.blueskybone.arkscreen.ui.common.ErrorRecovery
 import com.blueskybone.arkscreen.ui.common.LogManagerActivity
 import com.blueskybone.arkscreen.ui.common.recoveryFor
-import com.blueskybone.arkscreen.ui.UiStatus
 import com.hjq.toast.Toaster
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import kotlinx.coroutines.launch
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 
 /**

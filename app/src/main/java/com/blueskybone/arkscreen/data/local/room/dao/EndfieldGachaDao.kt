@@ -4,8 +4,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.blueskybone.arkscreen.data.local.room.EndfieldGachaRecord
 import com.blueskybone.arkscreen.data.local.room.EndfieldGachaPool
+import com.blueskybone.arkscreen.data.local.room.EndfieldGachaRecord
 import kotlinx.coroutines.flow.Flow
 
 @Dao

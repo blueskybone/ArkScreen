@@ -1,13 +1,11 @@
 package com.blueskybone.arkscreen.platform.tile
 
-import com.blueskybone.arkscreen.domain.model.recruit.AutoRecruitSession
-import com.blueskybone.arkscreen.ui.recruit.floating.FloatingAppearance
 import android.app.Application
 import android.widget.ImageView
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.platform.screenshot.ScreenshotStartSource
-import com.blueskybone.arkscreen.platform.screenshot.ScreenshotCaptureService
 import com.blueskybone.arkscreen.platform.recruit.screenshot.RecruitScreenshotStarter
+import com.blueskybone.arkscreen.platform.screenshot.ScreenshotCaptureService
+import com.blueskybone.arkscreen.platform.screenshot.ScreenshotStartSource
 import com.blueskybone.arkscreen.ui.recruit.floating.FloatWindowController
 import com.hjq.window.EasyWindow
 import timber.log.Timber

@@ -1,16 +1,15 @@
 package com.blueskybone.arkscreen.ui.widget
 
-import com.blueskybone.arkscreen.domain.usecase.widget.WidgetAccountResolver
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.WidgetTemplatePrefManager
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoItem
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoState

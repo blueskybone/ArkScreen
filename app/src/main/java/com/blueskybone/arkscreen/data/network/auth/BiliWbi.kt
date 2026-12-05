@@ -1,7 +1,5 @@
 package com.blueskybone.arkscreen.data.network.auth
 
-import com.blueskybone.arkscreen.data.network.auth.hmacSha256
-import com.blueskybone.arkscreen.data.network.auth.toMD5
 import com.fasterxml.jackson.databind.ObjectMapper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -9,7 +7,6 @@ import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URLEncoder
-
 
 
 var wbiParams: WbiParams? = null

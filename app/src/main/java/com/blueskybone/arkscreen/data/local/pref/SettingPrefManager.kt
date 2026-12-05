@@ -1,12 +1,12 @@
 package com.blueskybone.arkscreen.data.local.pref
 
-import com.blueskybone.arkscreen.domain.model.settings.WidgetUpdateFrequencySetting
-import com.blueskybone.arkscreen.domain.model.settings.RecruitModeSetting
-import com.blueskybone.arkscreen.domain.model.settings.AppThemeSetting
-import com.blueskybone.arkscreen.domain.model.settings.ScreenshotDelaySetting
-import com.blueskybone.arkscreen.domain.model.settings.FloatWindowAppearanceSetting
 import com.blueskybone.arkscreen.data.local.pref.preference.Preference
 import com.blueskybone.arkscreen.data.local.pref.preference.PreferenceStore
+import com.blueskybone.arkscreen.domain.model.settings.AppThemeSetting
+import com.blueskybone.arkscreen.domain.model.settings.FloatWindowAppearanceSetting
+import com.blueskybone.arkscreen.domain.model.settings.RecruitModeSetting
+import com.blueskybone.arkscreen.domain.model.settings.ScreenshotDelaySetting
+import com.blueskybone.arkscreen.domain.model.settings.WidgetUpdateFrequencySetting
 
 /** 用户可见的设置；运行状态和接口缓存不应存放在这里。 */
 class SettingPrefManager() {

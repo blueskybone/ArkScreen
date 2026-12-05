@@ -2,7 +2,11 @@ package com.blueskybone.arkscreen.ui.common.bindinginfo
 
 import android.content.Context
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.domain.model.settings.*
+import com.blueskybone.arkscreen.domain.model.settings.AppThemeSetting
+import com.blueskybone.arkscreen.domain.model.settings.FloatWindowAppearanceSetting
+import com.blueskybone.arkscreen.domain.model.settings.RecruitModeSetting
+import com.blueskybone.arkscreen.domain.model.settings.ScreenshotDelaySetting
+import com.blueskybone.arkscreen.domain.model.settings.WidgetUpdateFrequencySetting
 
 /** Labels for preference controls; persisted values are defined in Domain. */
 sealed interface ListInfo {

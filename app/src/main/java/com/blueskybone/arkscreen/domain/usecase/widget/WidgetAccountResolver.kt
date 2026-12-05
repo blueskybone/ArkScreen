@@ -1,7 +1,7 @@
 package com.blueskybone.arkscreen.domain.usecase.widget
 
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.domain.model.account.AccountSk
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 
 object WidgetAccountResolver {
     fun resolve(config: WidgetConfig, accounts: List<AccountSk>, current: AccountSk?): AccountSk? {

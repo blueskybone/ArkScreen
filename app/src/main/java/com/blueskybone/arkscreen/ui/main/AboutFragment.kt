@@ -1,31 +1,24 @@
 package com.blueskybone.arkscreen.ui.main
 
-import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
-import android.util.DisplayMetrics
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import android.os.Bundle
+import android.util.DisplayMetrics
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.DialogDonateBinding
 import com.blueskybone.arkscreen.databinding.FragmentAboutBinding
 import com.blueskybone.arkscreen.domain.model.AppVersion
-import com.blueskybone.arkscreen.platform.theme.AppThemeController
-import com.blueskybone.arkscreen.domain.service.ServerTimeCalibrator
-import com.blueskybone.arkscreen.ui.common.LogManagerActivity
-import com.blueskybone.arkscreen.ui.license.OpenSourceLicensesActivity
-import com.blueskybone.arkscreen.ui.common.bindinginfo.TimeCorrection
 import com.blueskybone.arkscreen.ui.common.view.MenuDialog
-import com.blueskybone.arkscreen.ui.main.common.PreferenceBinder
+import com.blueskybone.arkscreen.ui.license.OpenSourceLicensesActivity
 import com.blueskybone.arkscreen.util.copyToClipboard
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
@@ -34,7 +27,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.getKoin
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
-import timber.log.Timber
 
 /** Full-screen about page shares the host update flow instead of duplicating downloads. */
 class AboutFragment : DialogFragment() {

@@ -1,17 +1,13 @@
 package com.blueskybone.arkscreen.ui.gacha
 
-import androidx.appcompat.widget.ListPopupWindow
-import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
-import com.blueskybone.arkscreen.ui.account.AccountMngActivity
 import android.os.Bundle
 import android.os.Parcelable
-import androidx.core.os.BundleCompat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.ListPopupWindow
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
-import org.koin.android.ext.android.inject
-import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -19,10 +15,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.FragmentGachaBinding
+import com.blueskybone.arkscreen.ui.account.AccountMngActivity
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import com.blueskybone.arkscreen.ui.gacha.adapter.GachaAdapter
 import com.blueskybone.arkscreen.ui.gacha.model.GachaPool
 import com.blueskybone.arkscreen.ui.gacha.model.GachaUiSnapshot
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 
 class GachaFragment : Fragment() {
 

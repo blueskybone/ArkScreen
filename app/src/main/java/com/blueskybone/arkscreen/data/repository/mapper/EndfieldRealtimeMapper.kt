@@ -2,8 +2,8 @@ package com.blueskybone.arkscreen.data.repository.mapper
 
 import com.blueskybone.arkscreen.data.network.model.EndfieldCardDetail
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldDomainStatus
-import com.blueskybone.arkscreen.domain.model.realtime.EndfieldProgress
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldPlayerProfile
+import com.blueskybone.arkscreen.domain.model.realtime.EndfieldProgress
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRealtimeSnapshot
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRecoverableValue
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldSettlementStatus

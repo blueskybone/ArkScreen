@@ -1,6 +1,5 @@
 package com.blueskybone.arkscreen.ui.recruit
 
-import com.blueskybone.arkscreen.ui.recruit.view.OperatorDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -16,6 +15,7 @@ import com.blueskybone.arkscreen.domain.model.recruit.RecruitResult
 import com.blueskybone.arkscreen.ui.UiStatus
 import com.blueskybone.arkscreen.ui.recruit.adapter.ResultAdapter
 import com.blueskybone.arkscreen.ui.recruit.adapter.TagAdapter
+import com.blueskybone.arkscreen.ui.recruit.view.OperatorDialog
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayoutManager

@@ -1,7 +1,7 @@
 package com.blueskybone.arkscreen.data.repository.mapper
 
-import com.blueskybone.arkscreen.data.local.room.WidgetConfig as WidgetConfigEntity
 import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
+import com.blueskybone.arkscreen.data.local.room.WidgetConfig as WidgetConfigEntity
 
 internal fun WidgetConfigEntity.toDomain() = WidgetConfig(
     appWidgetId = appWidgetId,

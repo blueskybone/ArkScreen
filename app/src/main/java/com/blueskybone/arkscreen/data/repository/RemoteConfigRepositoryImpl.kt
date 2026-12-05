@@ -1,7 +1,7 @@
 package com.blueskybone.arkscreen.data.repository
 
-import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.data.common.HttpStatusException
+import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.domain.model.AppRemoteConfig
 import com.blueskybone.arkscreen.domain.repository.RemoteConfigRepository
 import kotlinx.coroutines.CoroutineDispatcher

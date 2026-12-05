@@ -1,13 +1,12 @@
 package com.blueskybone.arkscreen.ui.character
 
 import android.content.Intent
-import androidx.appcompat.widget.ListPopupWindow
-import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -17,16 +16,17 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.ActivityEndfieldCharsBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharBinding
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
 import com.blueskybone.arkscreen.ui.account.AccountMngActivity
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
+import com.blueskybone.arkscreen.ui.common.openLink
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.android.ext.android.inject
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
-import com.blueskybone.arkscreen.ui.common.openLink
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class EndfieldCharsActivity : AppCompatActivity() {
     private val model: EndfieldCharViewModel by viewModel()

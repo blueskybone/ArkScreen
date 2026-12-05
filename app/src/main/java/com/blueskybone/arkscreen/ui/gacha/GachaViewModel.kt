@@ -1,41 +1,41 @@
 package com.blueskybone.arkscreen.ui.gacha
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.blueskybone.arkscreen.R
+import com.blueskybone.arkscreen.data.gacha.GachaBackupCodec
+import com.blueskybone.arkscreen.data.gacha.GachaImportDecoder
+import com.blueskybone.arkscreen.data.gacha.GachaImportPayload
+import com.blueskybone.arkscreen.data.gacha.GachaImportResolver
 import com.blueskybone.arkscreen.domain.model.account.Account
 import com.blueskybone.arkscreen.domain.model.account.AccountGc
 import com.blueskybone.arkscreen.domain.model.gacha.Record
-import com.blueskybone.arkscreen.data.gacha.GachaBackupCodec
-import com.blueskybone.arkscreen.data.gacha.GachaImportPayload
-import com.blueskybone.arkscreen.data.gacha.GachaImportDecoder
-import com.blueskybone.arkscreen.data.gacha.GachaImportResolver
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.domain.repository.GachaRepository
-import com.blueskybone.arkscreen.domain.usecase.gacha.SyncRecordsUseCase
 import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountGcUseCase
+import com.blueskybone.arkscreen.domain.usecase.gacha.SyncRecordsUseCase
+import com.blueskybone.arkscreen.ui.UiStatus
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import com.blueskybone.arkscreen.ui.common.userFacingError
 import com.blueskybone.arkscreen.ui.gacha.model.GachaUiMapper
-import com.blueskybone.arkscreen.ui.UiStatus
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.cancellation.CancellationException
 import timber.log.Timber
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Created by blueskybone

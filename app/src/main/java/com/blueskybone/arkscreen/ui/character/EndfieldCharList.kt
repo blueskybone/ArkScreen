@@ -1,7 +1,7 @@
 package com.blueskybone.arkscreen.ui.character
 
-import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldOperatorInfo
 import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldOperatorInfo
 
 data class EndfieldCharFilters(
     val rarity: String? = null,

@@ -1,16 +1,16 @@
 package com.blueskybone.arkscreen.ui.character.adapter
 
-import com.blueskybone.arkscreen.ui.account.common.bindAccount
-import com.blueskybone.arkscreen.domain.model.account.AccountSk
-import android.view.View
-import coil.load
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import android.content.res.ColorStateList
+import coil.load
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.databinding.ItemCharHeaderBinding
 import com.blueskybone.arkscreen.databinding.AssetRarityBinding
+import com.blueskybone.arkscreen.databinding.ItemCharHeaderBinding
+import com.blueskybone.arkscreen.domain.model.account.AccountSk
+import com.blueskybone.arkscreen.ui.account.common.bindAccount
 import com.blueskybone.arkscreen.ui.character.model.CharStatistic
 
 class CharHeaderAdapter(

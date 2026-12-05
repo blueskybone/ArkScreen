@@ -1,8 +1,6 @@
 package com.blueskybone.arkscreen.ui.main
 
 
-import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
-import androidx.appcompat.widget.ListPopupWindow
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -14,7 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toUri
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -27,12 +25,17 @@ import com.blueskybone.arkscreen.databinding.ChipRoundBinding
 import com.blueskybone.arkscreen.databinding.FragmentHomeBinding
 import com.blueskybone.arkscreen.domain.model.account.AccountSk
 import com.blueskybone.arkscreen.domain.model.account.AccountType
-import com.blueskybone.arkscreen.domain.repository.AttendanceStateRepository
 import com.blueskybone.arkscreen.domain.model.cache.ApCache
+import com.blueskybone.arkscreen.domain.repository.AttendanceStateRepository
 import com.blueskybone.arkscreen.domain.service.AppClock
 import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountSkUseCase
+import com.blueskybone.arkscreen.platform.schedule.AttendanceWorkScheduler
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getCurrentTs
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getLastUpdateStr
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getRemainTimeStr
 import com.blueskybone.arkscreen.ui.account.AccountMngActivity
 import com.blueskybone.arkscreen.ui.account.LoginWeb
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import com.blueskybone.arkscreen.ui.character.CharAssets
 import com.blueskybone.arkscreen.ui.common.adapter.ItemListener
 import com.blueskybone.arkscreen.ui.common.bindinginfo.AccountManager
@@ -42,8 +45,9 @@ import com.blueskybone.arkscreen.ui.common.bindinginfo.GachaStat
 import com.blueskybone.arkscreen.ui.common.bindinginfo.GameStarter
 import com.blueskybone.arkscreen.ui.common.bindinginfo.OpeAssets
 import com.blueskybone.arkscreen.ui.common.bindinginfo.RecruitCal
-import com.blueskybone.arkscreen.ui.common.view.MenuDialog
+import com.blueskybone.arkscreen.ui.common.openLink
 import com.blueskybone.arkscreen.ui.common.view.InfoStatusTone
+import com.blueskybone.arkscreen.ui.common.view.MenuDialog
 import com.blueskybone.arkscreen.ui.common.view.attendedToday
 import com.blueskybone.arkscreen.ui.common.view.renderInfoStatus
 import com.blueskybone.arkscreen.ui.gacha.GachaActivity
@@ -51,20 +55,15 @@ import com.blueskybone.arkscreen.ui.main.common.HomeBannerController
 import com.blueskybone.arkscreen.ui.main.common.HomeDialogController
 import com.blueskybone.arkscreen.ui.realtime.RealTimeActivity
 import com.blueskybone.arkscreen.ui.recruit.RecruitActivity
-import com.blueskybone.arkscreen.platform.schedule.AttendanceWorkScheduler
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getCurrentTs
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getLastUpdateStr
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getRemainTimeStr
 import com.blueskybone.arkscreen.util.launchApp
-import com.blueskybone.arkscreen.ui.common.openLink
 import com.hjq.toast.Toaster
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
+import java.time.LocalDate
+import java.time.ZoneId
 
 
 /**

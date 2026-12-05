@@ -1,44 +1,43 @@
 package com.blueskybone.arkscreen.data.repository
 
+import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.data.network.ApiService
 import com.blueskybone.arkscreen.data.network.auth.HeaderProvider
 import com.blueskybone.arkscreen.data.network.auth.SklandAuthRemoteDataSource
 import com.blueskybone.arkscreen.data.network.model.AttendanceEndfieldResponse
-import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacterAssets
-import com.blueskybone.arkscreen.data.repository.mapper.toDomain
-import com.blueskybone.arkscreen.data.network.model.EndfieldCardDetail
-import com.blueskybone.arkscreen.data.network.model.Awards
-import com.fasterxml.jackson.databind.JsonNode
 import com.blueskybone.arkscreen.data.network.model.AttendanceRequest
 import com.blueskybone.arkscreen.data.network.model.AttendanceResponse
+import com.blueskybone.arkscreen.data.network.model.Awards
+import com.blueskybone.arkscreen.data.network.model.EndfieldCardDetail
 import com.blueskybone.arkscreen.data.network.model.PlayerInfoResp
 import com.blueskybone.arkscreen.data.network.safeApiCall
-import com.blueskybone.arkscreen.data.repository.mapper.OperatorMapper
 import com.blueskybone.arkscreen.data.repository.mapper.EndfieldRealtimeMapper
+import com.blueskybone.arkscreen.data.repository.mapper.OperatorMapper
 import com.blueskybone.arkscreen.data.repository.mapper.RealTimeMapper
-import com.blueskybone.arkscreen.data.common.repositoryResultOf
+import com.blueskybone.arkscreen.data.repository.mapper.toDomain
 import com.blueskybone.arkscreen.domain.model.account.AccountEf
 import com.blueskybone.arkscreen.domain.model.account.AccountSk
 import com.blueskybone.arkscreen.domain.model.cache.ApCache
-import com.blueskybone.arkscreen.domain.model.cache.EndfieldStaminaCache
 import com.blueskybone.arkscreen.domain.model.cache.CacheAccountInfo
+import com.blueskybone.arkscreen.domain.model.cache.EndfieldStaminaCache
 import com.blueskybone.arkscreen.domain.model.cache.LaborCache
 import com.blueskybone.arkscreen.domain.model.cache.MeetCache
 import com.blueskybone.arkscreen.domain.model.cache.RecruitCache
 import com.blueskybone.arkscreen.domain.model.cache.RefreshCache
 import com.blueskybone.arkscreen.domain.model.cache.TrainCache
-import com.blueskybone.arkscreen.domain.model.operator.Operator
 import com.blueskybone.arkscreen.domain.model.operator.OperatorAssets
-import com.blueskybone.arkscreen.domain.model.realtime.RealTimeData
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacterAssets
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRealtimeSnapshot
+import com.blueskybone.arkscreen.domain.model.realtime.RealTimeData
 import com.blueskybone.arkscreen.domain.repository.SklandRepository
+import com.fasterxml.jackson.databind.JsonNode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import java.io.IOException
 import java.net.SocketTimeoutException
-import timber.log.Timber
 
 /**
  * Created by blueskybone

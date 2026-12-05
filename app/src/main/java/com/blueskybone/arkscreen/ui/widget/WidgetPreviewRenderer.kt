@@ -1,21 +1,28 @@
 package com.blueskybone.arkscreen.ui.widget
 
 import android.content.Context
-import android.view.ContextThemeWrapper
 import android.graphics.Typeface
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.View
-import android.widget.*
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.setPadding
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
-import com.blueskybone.arkscreen.data.local.pref.WidgetTemplatePrefManager
-import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
-import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
 import com.blueskybone.arkscreen.domain.model.attendance.AccountAttendanceState
+import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.domain.service.AppClock
-import com.blueskybone.arkscreen.ui.widget.model.*
 import com.blueskybone.arkscreen.platform.time.TimeUtils
+import com.blueskybone.arkscreen.ui.widget.model.WidgetCompactInfoMapper
+import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoItem
+import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoMapper
+import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoState
+import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoType
+import com.blueskybone.arkscreen.ui.widget.model.WidgetVisualStyle
 
 /**
  * Original WidgetTemplateLabActivity preview drawing code, extracted without redesigning its layouts.

@@ -1,39 +1,39 @@
 package com.blueskybone.arkscreen.ui.character
 
-import android.os.Bundle
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.fragment.app.Fragment
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
-import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldWeapon
-import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldTalent
-import com.blueskybone.arkscreen.databinding.FragmentEndfieldCharDetailBinding
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.CardContentSectionBinding
-import com.blueskybone.arkscreen.databinding.ItemEndfieldCharEquipmentBinding
-import com.blueskybone.arkscreen.databinding.ItemEndfieldCharTacticalBinding
+import com.blueskybone.arkscreen.databinding.FragmentEndfieldCharDetailBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharDetailWeaponBinding
+import com.blueskybone.arkscreen.databinding.ItemEndfieldCharEquipmentBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharSkillBinding
+import com.blueskybone.arkscreen.databinding.ItemEndfieldCharTacticalBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharTalentGroupBinding
 import com.blueskybone.arkscreen.databinding.ItemEndfieldCharTalentIconBinding
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
-import kotlinx.coroutines.launch
-import org.koin.androidx.viewmodel.ext.android.activityViewModel
-import org.koin.android.ext.android.inject
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldTalent
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldWeapon
 import com.blueskybone.arkscreen.domain.usecase.operator.EndfieldOperatorCatalog
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStr
 import com.blueskybone.arkscreen.ui.common.openLink
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 
 class EndfieldCharDetailFragment : Fragment() {
     companion object {

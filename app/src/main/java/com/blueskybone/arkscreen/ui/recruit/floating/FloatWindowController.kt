@@ -1,6 +1,5 @@
 package com.blueskybone.arkscreen.ui.recruit.floating
 
-import com.blueskybone.arkscreen.domain.model.settings.AppThemeSetting
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.graphics.PixelFormat
@@ -21,6 +20,7 @@ import androidx.core.view.updateMargins
 import androidx.drawerlayout.widget.DrawerLayout
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.domain.model.recruit.RecruitResult
+import com.blueskybone.arkscreen.domain.model.settings.AppThemeSetting
 import com.blueskybone.arkscreen.ui.common.view.FlowLayout
 import com.blueskybone.arkscreen.util.getRealScreenSize
 

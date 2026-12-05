@@ -1,8 +1,7 @@
 package com.blueskybone.arkscreen.platform.recruit.screenshot
 
-import com.blueskybone.arkscreen.domain.model.recruit.AutoRecruitSession
-import android.content.Context
 import android.graphics.Bitmap
+import com.blueskybone.arkscreen.domain.model.recruit.AutoRecruitSession
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotError
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotStartSource
 import com.blueskybone.arkscreen.platform.screenshot.ScreenshotTaskFlow

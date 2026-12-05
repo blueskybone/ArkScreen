@@ -1,11 +1,11 @@
 package com.blueskybone.arkscreen.ui.gacha
 
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldRecordProgress
-import com.blueskybone.arkscreen.domain.usecase.gacha.calculateEndfieldRecordProgress
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldPoolProgress
-import com.blueskybone.arkscreen.domain.usecase.gacha.EndfieldPityCalculator
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaRecord
 import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaPool
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaRecord
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldPoolProgress
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldRecordProgress
+import com.blueskybone.arkscreen.domain.usecase.gacha.EndfieldPityCalculator
+import com.blueskybone.arkscreen.domain.usecase.gacha.calculateEndfieldRecordProgress
 
 internal data class EndfieldGachaInput(
     val uid: String?, val type: String,

@@ -1,7 +1,6 @@
 package com.blueskybone.arkscreen.ui.main
 
 import android.content.Intent
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,12 +10,13 @@ import androidx.lifecycle.lifecycleScope
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.FragmentSettingBinding
-import com.blueskybone.arkscreen.platform.theme.AppThemeController
 import com.blueskybone.arkscreen.domain.service.ServerTimeCalibrator
+import com.blueskybone.arkscreen.platform.theme.AppThemeController
 import com.blueskybone.arkscreen.ui.common.LogManagerActivity
 import com.blueskybone.arkscreen.ui.common.bindinginfo.AppTheme
 import com.blueskybone.arkscreen.ui.common.bindinginfo.TimeCorrection
 import com.blueskybone.arkscreen.ui.main.common.PreferenceBinder
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin

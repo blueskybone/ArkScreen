@@ -1,6 +1,22 @@
 package com.blueskybone.arkscreen.data.repository.mapper
 
-import com.blueskybone.arkscreen.data.network.model.*
+import com.blueskybone.arkscreen.data.network.model.EndfieldCharacter
+import com.blueskybone.arkscreen.data.network.model.EndfieldCharacterData
+import com.blueskybone.arkscreen.data.network.model.EndfieldEquipment
+import com.blueskybone.arkscreen.data.network.model.EndfieldEquipmentData
+import com.blueskybone.arkscreen.data.network.model.EndfieldEquipmentSuit
+import com.blueskybone.arkscreen.data.network.model.EndfieldGem
+import com.blueskybone.arkscreen.data.network.model.EndfieldGemData
+import com.blueskybone.arkscreen.data.network.model.EndfieldGemTerm
+import com.blueskybone.arkscreen.data.network.model.EndfieldLabel
+import com.blueskybone.arkscreen.data.network.model.EndfieldSkill
+import com.blueskybone.arkscreen.data.network.model.EndfieldTacticalItem
+import com.blueskybone.arkscreen.data.network.model.EndfieldTacticalItemData
+import com.blueskybone.arkscreen.data.network.model.EndfieldTalent
+import com.blueskybone.arkscreen.data.network.model.EndfieldTalentState
+import com.blueskybone.arkscreen.data.network.model.EndfieldUserSkill
+import com.blueskybone.arkscreen.data.network.model.EndfieldWeapon
+import com.blueskybone.arkscreen.data.network.model.EndfieldWeaponData
 
 internal fun EndfieldCharacter.toDomain() = com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter(
     id = id,

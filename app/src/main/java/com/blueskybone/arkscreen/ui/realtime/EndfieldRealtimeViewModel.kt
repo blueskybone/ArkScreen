@@ -1,13 +1,13 @@
 package com.blueskybone.arkscreen.ui.realtime
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.domain.model.account.AccountEf
 import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRealtimeSnapshot
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.domain.repository.SklandRepository
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

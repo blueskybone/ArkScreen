@@ -1,21 +1,21 @@
 package com.blueskybone.arkscreen.platform.widget
 
-import com.blueskybone.arkscreen.domain.usecase.widget.WidgetAccountResolver
 import android.content.Context
+import android.os.SystemClock
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.domain.service.AppClock
 import com.blueskybone.arkscreen.domain.usecase.realtime.GetRealTimeUseCase
+import com.blueskybone.arkscreen.domain.usecase.widget.WidgetAccountResolver
+import com.blueskybone.arkscreen.platform.time.TimeUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import org.koin.java.KoinJavaComponent.getKoin
 import timber.log.Timber
-import com.blueskybone.arkscreen.platform.time.TimeUtils
-import android.os.SystemClock
 
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     private val settings: SettingPrefManager by getKoin().inject()

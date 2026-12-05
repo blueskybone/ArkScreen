@@ -1,7 +1,5 @@
 package com.blueskybone.arkscreen.ui.main
 
-import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
-import androidx.appcompat.widget.ListPopupWindow
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
@@ -19,39 +18,40 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
+import com.blueskybone.arkscreen.databinding.CardApCacheBinding
+import com.blueskybone.arkscreen.databinding.ChipRoundBinding
+import com.blueskybone.arkscreen.databinding.FragmentEndfieldHomeBinding
+import com.blueskybone.arkscreen.databinding.HomeCoreTileBinding
 import com.blueskybone.arkscreen.domain.model.account.AccountEf
 import com.blueskybone.arkscreen.domain.model.account.AccountType
 import com.blueskybone.arkscreen.domain.repository.AttendanceStateRepository
-import com.blueskybone.arkscreen.ui.common.view.InfoStatusTone
-import com.blueskybone.arkscreen.ui.common.view.attendedToday
-import com.blueskybone.arkscreen.ui.common.view.renderInfoStatus
-import com.blueskybone.arkscreen.databinding.ChipRoundBinding
-import com.blueskybone.arkscreen.databinding.CardApCacheBinding
-import com.blueskybone.arkscreen.databinding.FragmentEndfieldHomeBinding
-import com.blueskybone.arkscreen.databinding.HomeCoreTileBinding
 import com.blueskybone.arkscreen.platform.schedule.AttendanceWorkScheduler
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getLastUpdateStr
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getRemainTimeStr
 import com.blueskybone.arkscreen.ui.account.AccountMngActivity
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import com.blueskybone.arkscreen.ui.character.EndfieldCharsActivity
-import com.blueskybone.arkscreen.ui.gacha.EndfieldGachaActivity
 import com.blueskybone.arkscreen.ui.common.bindinginfo.AccountManager
 import com.blueskybone.arkscreen.ui.common.bindinginfo.Attendance
 import com.blueskybone.arkscreen.ui.common.bindinginfo.FuncChipInfo
 import com.blueskybone.arkscreen.ui.common.bindinginfo.GachaStat
 import com.blueskybone.arkscreen.ui.common.bindinginfo.GameStarter
 import com.blueskybone.arkscreen.ui.common.bindinginfo.OpeAssets
+import com.blueskybone.arkscreen.ui.common.view.InfoStatusTone
+import com.blueskybone.arkscreen.ui.common.view.attendedToday
+import com.blueskybone.arkscreen.ui.common.view.renderInfoStatus
+import com.blueskybone.arkscreen.ui.gacha.EndfieldGachaActivity
 import com.blueskybone.arkscreen.ui.main.common.HomeBannerController
 import com.blueskybone.arkscreen.ui.realtime.EndfieldRealtimeActivity
 import com.blueskybone.arkscreen.util.launchApp
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getLastUpdateStr
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getRemainTimeStr
 import com.hjq.toast.Toaster
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** 终末地首页入口；详情和数据源接入后再为三张卡片添加内容与跳转。 */
 class EndfieldHome : Fragment() {

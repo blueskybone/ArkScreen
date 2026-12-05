@@ -8,8 +8,8 @@ package com.blueskybone.arkscreen.domain.repository
 import com.blueskybone.arkscreen.domain.model.ConfigType
 import com.blueskybone.arkscreen.domain.model.I18nTranslations
 import com.blueskybone.arkscreen.domain.model.ResourceSyncStatus
-import com.blueskybone.arkscreen.domain.model.operator.OperatorBasicInfo
 import com.blueskybone.arkscreen.domain.model.gacha.GachaPoolCatalog
+import com.blueskybone.arkscreen.domain.model.operator.OperatorBasicInfo
 import com.blueskybone.arkscreen.domain.model.recruit.RecruitDatabase
 import kotlinx.coroutines.flow.Flow
 

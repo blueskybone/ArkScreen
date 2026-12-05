@@ -1,6 +1,13 @@
 package com.blueskybone.arkscreen.data.local.cache
 
-import com.blueskybone.arkscreen.domain.model.cache.*
+import com.blueskybone.arkscreen.domain.model.cache.ApCache
+import com.blueskybone.arkscreen.domain.model.cache.CacheAccountInfo
+import com.blueskybone.arkscreen.domain.model.cache.LaborCache
+import com.blueskybone.arkscreen.domain.model.cache.MeetCache
+import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
+import com.blueskybone.arkscreen.domain.model.cache.RecruitCache
+import com.blueskybone.arkscreen.domain.model.cache.RefreshCache
+import com.blueskybone.arkscreen.domain.model.cache.TrainCache
 import org.json.JSONObject
 
 /** Explicit fields keep this format stable under R8. */

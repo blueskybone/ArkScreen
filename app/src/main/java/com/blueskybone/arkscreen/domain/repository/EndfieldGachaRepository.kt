@@ -1,8 +1,8 @@
 package com.blueskybone.arkscreen.domain.repository
 
 import com.blueskybone.arkscreen.domain.model.account.AccountEf
-import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaRecord
 import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaPool
+import com.blueskybone.arkscreen.domain.model.gacha.EndfieldGachaRecord
 import kotlinx.coroutines.flow.Flow
 
 interface EndfieldGachaRepository {

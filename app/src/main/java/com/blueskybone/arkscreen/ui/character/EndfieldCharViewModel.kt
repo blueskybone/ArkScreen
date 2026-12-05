@@ -1,25 +1,25 @@
 package com.blueskybone.arkscreen.ui.character
 
-import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.ui.common.UiStrings
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
-import com.blueskybone.arkscreen.ui.UiStatus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
-import com.blueskybone.arkscreen.domain.model.account.AccountEf
-import com.blueskybone.arkscreen.domain.repository.AccountRepository
-import com.blueskybone.arkscreen.domain.repository.SklandRepository
+import com.blueskybone.arkscreen.R
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.domain.model.ConfigType
+import com.blueskybone.arkscreen.domain.model.account.AccountEf
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacter
 import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldOperatorInfo
+import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.domain.repository.GameResourceRepository
+import com.blueskybone.arkscreen.domain.repository.SklandRepository
 import com.blueskybone.arkscreen.domain.usecase.operator.EndfieldOperatorCatalog
-import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.lastOrNull
+import com.blueskybone.arkscreen.ui.UiStatus
+import com.blueskybone.arkscreen.ui.common.UiStrings
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 

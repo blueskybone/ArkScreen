@@ -16,7 +16,6 @@ import androidx.lifecycle.lifecycleScope
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.core.logger.LogRepository
 import com.blueskybone.arkscreen.databinding.ActivityLogManagerBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

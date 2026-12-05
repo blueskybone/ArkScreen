@@ -10,8 +10,8 @@ import com.blueskybone.arkscreen.data.local.room.dao.AccountEfDao
 import com.blueskybone.arkscreen.data.local.room.dao.AccountGcDao
 import com.blueskybone.arkscreen.data.local.room.dao.AccountSkDao
 import com.blueskybone.arkscreen.data.local.room.dao.AttendanceRecordDao
-import com.blueskybone.arkscreen.data.local.room.dao.GachaDao
 import com.blueskybone.arkscreen.data.local.room.dao.EndfieldGachaDao
+import com.blueskybone.arkscreen.data.local.room.dao.GachaDao
 import com.blueskybone.arkscreen.data.local.room.dao.LinkDao
 
 /**

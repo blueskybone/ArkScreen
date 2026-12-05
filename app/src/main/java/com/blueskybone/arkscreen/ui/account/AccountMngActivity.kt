@@ -17,12 +17,12 @@ import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.databinding.ActivityAccountMngBinding
 import com.blueskybone.arkscreen.domain.model.account.Account
 import com.blueskybone.arkscreen.domain.model.account.AccountType
+import com.blueskybone.arkscreen.ui.UiStatus
 import com.blueskybone.arkscreen.ui.account.adapter.AccountAdapter
 import com.blueskybone.arkscreen.ui.account.common.AccountDialogHelper
 import com.blueskybone.arkscreen.ui.account.model.AccountItemAction
-import com.blueskybone.arkscreen.ui.UiStatus
-import com.blueskybone.arkscreen.ui.common.view.MenuDialog
 import com.blueskybone.arkscreen.ui.common.setDebouncedClickListener
+import com.blueskybone.arkscreen.ui.common.view.MenuDialog
 import com.blueskybone.arkscreen.util.copyToClipboard
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster

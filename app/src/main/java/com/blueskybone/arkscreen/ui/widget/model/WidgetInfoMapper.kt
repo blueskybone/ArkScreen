@@ -2,9 +2,9 @@ package com.blueskybone.arkscreen.ui.widget.model
 
 import android.content.Context
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.domain.model.attendance.AccountAttendanceState
+import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
 import com.blueskybone.arkscreen.domain.service.AppClock
 import com.blueskybone.arkscreen.platform.time.TimeUtils
 

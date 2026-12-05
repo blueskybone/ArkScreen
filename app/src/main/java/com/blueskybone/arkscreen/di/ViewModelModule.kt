@@ -3,15 +3,15 @@ package com.blueskybone.arkscreen.di
 import com.blueskybone.arkscreen.ui.account.AccountViewModel
 import com.blueskybone.arkscreen.ui.character.CharViewModel
 import com.blueskybone.arkscreen.ui.character.EndfieldCharViewModel
-import com.blueskybone.arkscreen.ui.gacha.GachaViewModel
 import com.blueskybone.arkscreen.ui.gacha.EndfieldGachaViewModel
+import com.blueskybone.arkscreen.ui.gacha.GachaViewModel
 import com.blueskybone.arkscreen.ui.main.MainViewModel
-import com.blueskybone.arkscreen.ui.realtime.RealTimeViewModel
 import com.blueskybone.arkscreen.ui.realtime.EndfieldRealtimeViewModel
+import com.blueskybone.arkscreen.ui.realtime.RealTimeViewModel
 import com.blueskybone.arkscreen.ui.recruit.RecruitViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
-import org.koin.android.ext.koin.androidContext
 
 val viewModelModule = module {
     factory<com.blueskybone.arkscreen.ui.common.UiStrings> {
