@@ -10,11 +10,23 @@
 
 [下载最新版](https://github.com/blueskybone/ArkScreen/releases/latest) · [公招使用演示](https://www.bilibili.com/video/BV1624y1q7Cv) · [问题反馈](https://github.com/blueskybone/ArkScreen/issues)
 
-## 界面预览
 
-| 明日方舟首页 | 终末地首页 | 明日方舟实时数据 | 终末地实时数据 |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/images/home-arknights.png" alt="明日方舟首页" width="220"> | <img src="docs/images/home-endfield.png" alt="终末地首页" width="220"> | <img src="docs/images/realtime-arknights.png" alt="明日方舟实时数据" width="220"> | <img src="docs/images/realtime-endfield.png" alt="终末地实时数据" width="220"> |
+## 应用截图
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/images/home-arknights.png" alt="明日方舟首页" width="220"></td>
+    <td width="25%"><img src="docs/images/home-endfield.png" alt="终末地首页" width="220"></td>
+    <td width="25%"><img src="docs/images/realtime-arknights.png" alt="明日方舟实时数据" width="220"></td>
+    <td width="25%"><img src="docs/images/realtime-endfield.png" alt="终末地实时数据" width="220"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/widget-appearance.png" alt="桌面组件外观设置" width="220"></td>
+    <td><img src="docs/images/recruit-calculator.png" alt="公招计算" width="220"></td>
+    <td><img src="docs/images/operators-endfield.png" alt="终末地干员资产" width="220"></td>
+    <td><img src="docs/images/gacha-statistics.png" alt="明日方舟寻访统计" width="220"></td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="docs/images/recruit-overlay.jpg" alt="游戏内公招识别悬浮窗" width="600">
@@ -82,16 +94,6 @@
 | 网络 | 实时数据、签到和寻访同步等功能需要网络连接 |
 | 快速公招 | 系统需支持截屏授权与悬浮窗 |
 
-## 开发构建
-
-项目使用 Kotlin、Android Views、Room、Retrofit、WorkManager 和少量 JNI/C++ 代码。
-
-准备 JDK 17 与 Android SDK 后，可以通过 Gradle Wrapper 构建：
-
-```powershell
-.\gradlew.bat :app:assembleDebug
-```
-
 ## 最新版本
 
 ### 2.4.0
@@ -104,8 +106,15 @@
 
 完整版本记录请查看 [CHANGELOG.md](CHANGELOG.md)。
 
+## 声明
+
+- 本项目源代码仅供学习与技术交流，使用时请遵守相关游戏与平台的使用规则。
+- 本项目为个人开发的第三方工具，与鹰角网络、森空岛及相关游戏的官方运营方无隶属关系。相关游戏、角色、图片与商标等权利归各自权利人所有。
+- 请通过本仓库提供的发布渠道获取应用。因其他人私自打包发行后造成的一切后果本方概不负责。
+- 登录凭证属于敏感信息，请妥善保管，不要向他人提供，也不要公开包含凭证的截图、日志、应用数据或备份文件。
+- 本项目按现状提供，不保证功能持续可用或数据完全准确。识别结果与统计数据仅供参考，请以游戏内实际信息为准，并自行备份需要保留的数据。
+
 ## 交流与反馈
 
 - 使用问题与建议可提交至 [GitHub Issues](https://github.com/blueskybone/ArkScreen/issues)。
-- QQ 交流群为 `924153470`。
-- 历史功能介绍可查看 [NGA 帖子](https://ngabbs.com/read.php?tid=37670963)。
+- QQ 交流群： `924153470`。
