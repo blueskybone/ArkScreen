@@ -4,11 +4,10 @@ import android.content.Context
 import android.view.LayoutInflater
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.databinding.DialogInputBinding
-import com.blueskybone.arkscreen.domain.model.account.Account
+import com.blueskybone.arkscreen.ui.common.showDestructiveConfirmation
 import com.blueskybone.arkscreen.ui.common.view.MenuDialog
 import com.blueskybone.arkscreen.ui.common.view.configurePasswordLogin
 import com.blueskybone.arkscreen.ui.common.view.configureSingleInput
-import com.blueskybone.arkscreen.ui.common.showDestructiveConfirmation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -94,8 +93,8 @@ class AccountDialogHelper(
         onDelete: () -> Unit
     ): MenuDialog {
         return MenuDialog(context)
-            .add("复制UID") { onCopyUid() }
-            .add("复制昵称") { onCopyNickname() }
+            .add(context.getString(R.string.copy_uid)) { onCopyUid() }
+            .add(context.getString(R.string.copy_nickname)) { onCopyNickname() }
             .apply {
                 onExportCookie?.let {
                     add(context.getString(R.string.export_cookie)) { it() }

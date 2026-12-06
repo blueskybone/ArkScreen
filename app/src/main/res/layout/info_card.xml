@@ -1,63 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    app:cardBackgroundColor="@color/sec_con"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="0dp">
-
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="2dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="2dp"
+    android:paddingBottom="8dp">
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="68dp"
-        android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/Title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="?attr/textAppearanceCaption"
-                android:textColor="@color/on_sec_con" />
-
-            <TextView
-                android:id="@+id/Value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:textAppearance="?attr/textAppearanceSubtitle1"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
         <TextView
-            android:id="@+id/Time"
+            android:id="@+id/Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceCaption"
-            android:textColor="@color/on_sec_con" />
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="10.5sp" />
+        <ImageView
+            android:id="@+id/Notify"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginStart="2dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_info_diamond"
+            android:visibility="gone" />
     </LinearLayout>
-
-    <ImageView
-        android:id="@+id/Notify"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_gravity="end|top"
-        android:layout_marginTop="3dp"
-        android:layout_marginEnd="3dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_notf_point"
-        android:visibility="gone" />
-</com.google.android.material.card.MaterialCardView>
+    <TextView
+        android:id="@+id/Value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+    <TextView
+        style="@style/Widget.ArkScreen.MetadataCapsule.Supporting"
+        android:id="@+id/Time"
+        android:layout_marginTop="6dp"
+        android:maxLines="2" />
+</LinearLayout>

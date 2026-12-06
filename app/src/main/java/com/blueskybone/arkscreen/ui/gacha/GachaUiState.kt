@@ -1,8 +1,8 @@
 package com.blueskybone.arkscreen.ui.gacha
 
 import com.blueskybone.arkscreen.domain.model.account.AccountGc
-import com.blueskybone.arkscreen.ui.gacha.model.GachaUiSnapshot
 import com.blueskybone.arkscreen.ui.UiStatus
+import com.blueskybone.arkscreen.ui.gacha.model.GachaUiSnapshot
 
 data class GachaUiState(
     val status: UiStatus = UiStatus.Idle,

@@ -9,11 +9,11 @@ import android.view.View
 import android.widget.RemoteViews
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.WidgetTemplatePrefManager
+import com.blueskybone.arkscreen.domain.model.widget.WidgetConfig
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoItem
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoState
 import com.blueskybone.arkscreen.ui.widget.model.WidgetInfoType
-import com.blueskybone.arkscreen.ui.widget.model.WidgetBackgroundSize
 import com.hjq.toast.Toaster
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,14 +26,13 @@ import org.koin.java.KoinJavaComponent
 class WidgetNext4 : BaseNextWidgetProvider() {
     private val accountRepository: AccountRepository by KoinJavaComponent.getKoin().inject()
     override val pendingIntentOffset = 40_000
-    override val defaultTypes: List<WidgetInfoType>
-        get() = if (usesFullLayout()) FULL_DEFAULTS else FOUR_DEFAULTS
+    override fun defaultTypes(config: WidgetConfig): List<WidgetInfoType> = if (usesFullLayout(config)) FULL_DEFAULTS else FOUR_DEFAULTS
 
-    override fun selectedTypeNames(): List<String> =
-        if (usesFullLayout()) {
+    override fun selectedTypeNames(config: WidgetConfig): List<String> =
+        if (usesFullLayout(config)) {
             FULL_DEFAULTS.map(WidgetInfoType::name)
         } else {
-            templatePrefs.slots2x3Four.get().split(",")
+            config.slots2x3.orEmpty().split(",")
         }
 
     override fun createRemoteViews(
@@ -54,7 +53,7 @@ class WidgetNext4 : BaseNextWidgetProvider() {
     ) = RemoteViews(context.packageName, R.layout.widget_next_2x3_four).apply {
         setImageViewResource(
             R.id.widget_background,
-            backgroundRes(data, WidgetBackgroundSize.TWO_BY_THREE),
+            backgroundRes(data),
         )
         bindBlock(context, data, data.items[0], R.id.widget_icon_1, R.id.widget_title_1, R.id.widget_value_1, R.id.widget_detail_1)
         bindBlock(context, data, data.items[1], R.id.widget_icon_2, R.id.widget_title_2, R.id.widget_value_2, R.id.widget_detail_2)
@@ -71,7 +70,7 @@ class WidgetNext4 : BaseNextWidgetProvider() {
     ) = RemoteViews(context.packageName, R.layout.widget_next_2x3_full).apply {
         setImageViewResource(
             R.id.widget_background,
-            backgroundRes(data, WidgetBackgroundSize.TWO_BY_THREE),
+            backgroundRes(data),
         )
         bindBlock(context, data, data.items[0], R.id.widget_icon_1, R.id.widget_title_1, R.id.widget_value_1, R.id.widget_detail_1)
         bindBlock(context, data, data.items[1], R.id.widget_icon_2, R.id.widget_title_2, R.id.widget_value_2, R.id.widget_detail_2)
@@ -193,8 +192,8 @@ class WidgetNext4 : BaseNextWidgetProvider() {
         )
     }
 
-    private fun usesFullLayout(): Boolean =
-        templatePrefs.layout2x3.get() == WidgetTemplatePrefManager.LAYOUT_FULL
+    private fun usesFullLayout(config: WidgetConfig): Boolean =
+        config.layout2x3.orEmpty() == WidgetTemplatePrefManager.LAYOUT_FULL
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
@@ -204,8 +203,12 @@ class WidgetNext4 : BaseNextWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val account = accountRepository.observeCurrentSkAcc().first()
-                val packageName = if (account?.official != false) {
+                val configs: com.blueskybone.arkscreen.domain.repository.WidgetConfigRepository = KoinJavaComponent.getKoin().get()
+                val config = configs.load(appWidgetId)
+                val account = com.blueskybone.arkscreen.domain.usecase.widget.WidgetAccountResolver.resolve(
+                    config, accountRepository.observeSkAcc().first(), accountRepository.observeCurrentSkAcc().first(),
+                ) ?: return@launch
+                val packageName = if (account.official) {
                     "com.hypergryph.arknights"
                 } else {
                     "com.hypergryph.arknights.bilibili"

@@ -12,10 +12,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toUri
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,15 +23,19 @@ import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.CardApCacheBinding
 import com.blueskybone.arkscreen.databinding.ChipRoundBinding
 import com.blueskybone.arkscreen.databinding.FragmentHomeBinding
-import com.blueskybone.arkscreen.domain.model.account.Account
 import com.blueskybone.arkscreen.domain.model.account.AccountSk
+import com.blueskybone.arkscreen.domain.model.account.AccountType
 import com.blueskybone.arkscreen.domain.model.cache.ApCache
+import com.blueskybone.arkscreen.domain.repository.AttendanceStateRepository
 import com.blueskybone.arkscreen.domain.service.AppClock
 import com.blueskybone.arkscreen.domain.usecase.account.SyncAccountSkUseCase
+import com.blueskybone.arkscreen.platform.schedule.AttendanceWorkScheduler
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getCurrentTs
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getLastUpdateStr
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getRemainTimeStr
 import com.blueskybone.arkscreen.ui.account.AccountMngActivity
 import com.blueskybone.arkscreen.ui.account.LoginWeb
-import com.blueskybone.arkscreen.ui.account.adapter.AccountAdapter
-import com.blueskybone.arkscreen.ui.account.model.AccountItemAction
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import com.blueskybone.arkscreen.ui.character.CharAssets
 import com.blueskybone.arkscreen.ui.common.adapter.ItemListener
 import com.blueskybone.arkscreen.ui.common.bindinginfo.AccountManager
@@ -43,22 +45,25 @@ import com.blueskybone.arkscreen.ui.common.bindinginfo.GachaStat
 import com.blueskybone.arkscreen.ui.common.bindinginfo.GameStarter
 import com.blueskybone.arkscreen.ui.common.bindinginfo.OpeAssets
 import com.blueskybone.arkscreen.ui.common.bindinginfo.RecruitCal
+import com.blueskybone.arkscreen.ui.common.openLink
+import com.blueskybone.arkscreen.ui.common.view.InfoStatusTone
 import com.blueskybone.arkscreen.ui.common.view.MenuDialog
+import com.blueskybone.arkscreen.ui.common.view.attendedToday
+import com.blueskybone.arkscreen.ui.common.view.renderInfoStatus
 import com.blueskybone.arkscreen.ui.gacha.GachaActivity
 import com.blueskybone.arkscreen.ui.main.common.HomeBannerController
 import com.blueskybone.arkscreen.ui.main.common.HomeDialogController
 import com.blueskybone.arkscreen.ui.realtime.RealTimeActivity
 import com.blueskybone.arkscreen.ui.recruit.RecruitActivity
-import com.blueskybone.arkscreen.platform.schedule.AttendanceWorkScheduler
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getCurrentTs
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getLastUpdateStr
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getRemainTimeStr
 import com.blueskybone.arkscreen.util.launchApp
-import com.blueskybone.arkscreen.ui.common.openLink
 import com.hjq.toast.Toaster
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
+import java.time.LocalDate
+import java.time.ZoneId
 
 
 /**
@@ -68,15 +73,18 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 class Home : Fragment() {
 
     private val prefManager: SettingPrefManager by getKoin().inject()
+    private val attendanceStates: AttendanceStateRepository by getKoin().inject()
     private val appClock: AppClock by getKoin().inject()
-    private val viewModel: MainModel by activityViewModel()
+    private val viewModel: MainViewModel by activityViewModel()
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private lateinit var linkAdapter: LinkGridAdapter
-    private lateinit var accountAdapter: AccountAdapter
     private lateinit var dialogController: HomeDialogController
     private lateinit var activityResultLauncher: ActivityResultLauncher<Intent>
+    private var accountPopup: ListPopupWindow? = null
     private lateinit var bannerController: HomeBannerController
+    private var attendanceKey: String? = null
+    private var attendanceJob: Job? = null
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -107,9 +115,12 @@ class Home : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        binding.LinkCard.visibility = if (prefManager.showExternalTools.get()) View.VISIBLE else View.GONE
+        binding.BannerCard.visibility = if (prefManager.showHomeBanner.get()) View.VISIBLE else View.GONE
         // 实时数据页会更新持久化快照；首页每次重新可见时都应读取一次，
         // 这样卡片能展示最近一次成功请求的数据。
         viewModel.loadApCache()
+        updateAttendanceStatus(viewModel.uiState.value.currentAccountSk)
     }
 
     private fun initController() {
@@ -121,7 +132,6 @@ class Home : Fragment() {
         dialogController = HomeDialogController(
             fragment = this,
             viewModel = viewModel,
-            accountAdapter = accountAdapter,
             onLaunchWebLogin = {
                 val intent = LoginWeb.startIntent(
                     requireContext(),
@@ -154,22 +164,8 @@ class Home : Fragment() {
 
     private fun initAdapters() {
         linkAdapter = LinkGridAdapter(linkListener)
-        accountAdapter = AccountAdapter(createItemAction())
     }
 
-
-    private fun createItemAction(): AccountItemAction {
-        return object : AccountItemAction {
-            override fun onClick(account: Account) {
-                viewModel.setDefaultAccountSk(account as AccountSk)
-                dialogController.dismissPopup()
-                Toaster.show(getString(R.string.set_default_account, account.nickName))
-            }
-
-            override fun onLongClick(account: Account) {
-            }
-        }
-    }
 
     private fun collectUiState() {
         viewLifecycleOwner.lifecycleScope.launch {
@@ -187,11 +183,10 @@ class Home : Fragment() {
 
     private fun renderAccount(state: MainUiState) {
         val currentAccount = state.currentAccountSk
-        binding.CurrentAccount.text =
-            currentAccount?.nickName ?: getString(R.string.login_account)
+        binding.AccountSelector.CurrentAccount.text =
+            currentAccount?.nickName ?: getString(R.string.add_skland_account)
         binding.LoginGuide.visibility =
             if (currentAccount == null) View.VISIBLE else View.GONE
-        accountAdapter.submitList(state.accountSkList)
     }
 
     private fun renderAnnounce(state: MainUiState) {
@@ -203,35 +198,34 @@ class Home : Fragment() {
 
     private fun renderLinks(state: MainUiState) {
         linkAdapter.submitList(state.links)
-        binding.LinkCard.visibility =
+        binding.ExLinks.visibility =
             if (state.links.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun renderBanner(state: MainUiState) {
         val videos = state.biliVideos
-        binding.BannerCard.visibility = View.VISIBLE
+        binding.BannerCard.visibility = if (prefManager.showHomeBanner.get()) View.VISIBLE else View.GONE
+        if (!prefManager.showHomeBanner.get()) return
         if (videos.isEmpty()) return
         bannerController.submitList(videos)
     }
 
     private fun renderApCache(state: MainUiState) {
         val card = binding.ApCacheCard
-        val cacheOwner = state.cacheAccountInfo
-        card.AccountName.text = cacheOwner?.nickname.orEmpty()
-        card.AccountName.visibility = if (cacheOwner == null) View.GONE else View.VISIBLE
-        card.Server.visibility = if (cacheOwner == null) View.GONE else View.VISIBLE
-        cacheOwner?.let { owner ->
-            card.Server.setText(
+        val account = state.currentAccountSk
+        binding.AccountSelector.Server.visibility = if (account == null) View.GONE else View.VISIBLE
+        account?.let { owner ->
+            binding.AccountSelector.Server.setText(
                 if (owner.official) R.string.official_server else R.string.bilibili_server
             )
         }
-        val account = state.currentAccountSk
+        updateAttendanceStatus(account)
         val value = state.apCache
         when {
             account == null -> {
                 card.RestTime.setText(R.string.home_realtime_login_required)
                 card.LastSync.setText(R.string.home_realtime_login_hint)
-                card.Current.visibility = View.GONE
+                card.Current.text = "—"
                 card.Max.visibility = View.GONE
                 card.SanityProgress.visibility = View.GONE
                 card.Freshness.visibility = View.GONE
@@ -239,30 +233,67 @@ class Home : Fragment() {
             value == null || value.isnull -> {
                 card.RestTime.setText(R.string.home_realtime_not_synced)
                 card.LastSync.setText(R.string.home_realtime_sync_hint)
-                card.Current.visibility = View.GONE
+                card.Current.text = "—"
                 card.Max.visibility = View.GONE
                 card.SanityProgress.visibility = View.GONE
                 card.Freshness.visibility = View.GONE
             }
             else -> {
-                card.Current.visibility = View.VISIBLE
+
                 card.Max.visibility = View.VISIBLE
                 card.bind(value)
             }
         }
     }
 
+    private fun updateAttendanceStatus(account: AccountSk?) {
+        val chip = binding.AccountSelector.AttendanceStatus
+        if (account == null) {
+            attendanceJob?.cancel()
+            attendanceKey = null
+            chip.visibility = View.GONE
+            return
+        }
+        val key = "${account.uid}:${LocalDate.now(ZoneId.of("Asia/Shanghai"))}"
+        if (attendanceKey == key && attendanceJob?.isActive == true) return
+        attendanceKey = key
+        attendanceJob?.cancel()
+        chip.visibility = View.GONE
+        attendanceJob = viewLifecycleOwner.lifecycleScope.launch {
+            attendanceStates.observe(AccountType.SK, account.uid)
+                .catch { emit(null) }
+                .collect { state ->
+                    if (_binding == null || viewModel.uiState.value.currentAccountSk?.uid != account.uid) return@collect
+                    val signed = attendedToday(state?.lastSuccessTs ?: 0L)
+                    chip.renderInfoStatus(
+                        if (signed) R.string.status_attended_today else R.string.status_not_attended_today,
+                        if (signed) InfoStatusTone.SUCCESS else InfoStatusTone.WARNING,
+                    )
+                    chip.visibility = View.VISIBLE
+                }
+        }
+    }
+
     private fun setupBinding() {
+        (requireActivity() as MainActivity).bindHomeGameControls(
+            binding.GameHeader.GameSelector,
+            binding.GameHeader.SwitchGame,
+            binding.GameHeader.DefaultStartup,
+        )
         binding.RealTimeData.setOnClickListener {
             startActivity(Intent(requireContext(), RealTimeActivity::class.java))
         }
 
-        binding.CurrentAccount.setOnClickListener { view ->
-            if (!viewModel.hasSklandAccounts()) {
+        binding.AccountSelector.root.setOnClickListener { anchor ->
+            val state = viewModel.uiState.value
+            val accounts = state.accountSkList.map { it.account as AccountSk }
+            if (accounts.isEmpty()) {
                 showSklandLoginMenu()
             } else {
-                dialogController.showAccountPopup(view)
-
+                accountPopup = showAccountChoices(anchor, accounts, state.currentAccountSk?.uid) { account ->
+                    viewModel.setDefaultAccountSk(account)
+                    Toaster.show(getString(R.string.set_default_account, account.nickName))
+                }
             }
         }
 
@@ -278,47 +309,19 @@ class Home : Fragment() {
         binding.RecruitCalc.Layout.setOnClickListener {
             startActivity(Intent(requireContext(), RecruitActivity::class.java))
         }
-        binding.CoreAssets.apply {
+        binding.CoreGroup.CoreAssets.apply {
             Icon.setImageResource(OpeAssets.icon)
-            ImageViewCompat.setImageTintList(
-                Icon,
-                android.content.res.ColorStateList.valueOf(
-                    com.google.android.material.color.MaterialColors.getColor(
-                        Icon,
-                        com.google.android.material.R.attr.colorPrimary,
-                    )
-                ),
-            )
-            ViewCompat.setBackgroundTintList(
-                Icon,
-                ContextCompat.getColorStateList(requireContext(), R.color.sec_con),
-            )
             Title.setText(OpeAssets.title)
-            Subtitle.setText(R.string.assets_entry_summary)
         }
-        binding.CoreGacha.apply {
+        binding.CoreGroup.CoreGacha.apply {
             Icon.setImageResource(GachaStat.icon)
-            ImageViewCompat.setImageTintList(
-                Icon,
-                android.content.res.ColorStateList.valueOf(
-                    com.google.android.material.color.MaterialColors.getColor(
-                        Icon,
-                        com.google.android.material.R.attr.colorPrimary,
-                    )
-                ),
-            )
-            ViewCompat.setBackgroundTintList(
-                Icon,
-                ContextCompat.getColorStateList(requireContext(), R.color.sec_con),
-            )
             Title.setText(GachaStat.title)
-            Subtitle.setText(R.string.gacha_entry_summary)
         }
 
-        binding.CoreAssets.Layout.setOnClickListener {
+        binding.CoreGroup.CoreAssets.Layout.setOnClickListener {
             startActivity(Intent(requireContext(), CharAssets::class.java))
         }
-        binding.CoreGacha.Layout.setOnClickListener {
+        binding.CoreGroup.CoreGacha.Layout.setOnClickListener {
             startActivity(Intent(requireContext(), GachaActivity::class.java))
         }
         binding.AccountManager.Layout.setOnClickListener {
@@ -405,10 +408,10 @@ class Home : Fragment() {
         val now = getCurrentTs(appClock)
         val cacheAge = (now - value.lastSyncTs).coerceAtLeast(0)
         val lastSyncStr = getLastUpdateStr(cacheAge).let {
-            if (it.isEmpty()) "刚刚" else "${it}前"
+            if (it.isEmpty()) getString(R.string.time_just_now) else getString(R.string.time_ago, it)
         }
 
-        LastSync.text = lastSyncStr
+        LastSync.text = getString(R.string.home_updated_at, lastSyncStr)
 
         val current = when {
             value.current >= value.max -> value.current
@@ -445,21 +448,14 @@ class Home : Fragment() {
 
     private fun ChipRoundBinding.setup(funcChipInfo: FuncChipInfo) {
         Icon.setImageResource(funcChipInfo.icon)
-        ImageViewCompat.setImageTintList(
-            Icon,
-            ContextCompat.getColorStateList(requireContext(), funcChipInfo.colors.icon),
-        )
-        ViewCompat.setBackgroundTintList(
-            Icon,
-            ContextCompat.getColorStateList(requireContext(), funcChipInfo.colors.container),
-        )
         Title.setText(funcChipInfo.title)
     }
 
 
     override fun onDestroyView() {
         bannerController.release()
-        dialogController.release()
+        accountPopup?.dismiss()
+        accountPopup = null
         binding.ExLinks.adapter = null
         _binding = null
         super.onDestroyView()

@@ -10,6 +10,11 @@
 #include <malloc.h>
 #include <vector>
 #include <iostream>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+#include <new>
 #include <android/bitmap.h>
 
 
@@ -116,16 +121,19 @@ namespace arkscreen {
             cols = n_bitmap.cols;
             size = n_bitmap.size;
             data = (uchar *) malloc(sizeof(uchar) * n_bitmap.size + BUFFER_LEN);
+            if (!data) throw std::bad_alloc();
             data_start = data;
             data_end = data + n_bitmap.size;
             memcpy(data, n_bitmap.data_start, n_bitmap.size);
         }
 
         void create(const size_t &width, const size_t &height) {
+            if (!width || !height || width > std::numeric_limits<size_t>::max() / height) throw std::invalid_argument("Invalid dimensions");
             rows = height;
             cols = width;
             size = width * height;
             data = (uchar *) malloc(sizeof(uchar) * size);
+            if (!data) throw std::bad_alloc();
             data_start = data;
             data_end = data + size;
         }
@@ -146,17 +154,16 @@ namespace arkscreen {
         void copyRectTo(Bitmap8 &bitmap_rect, Rect rect) {
 //            if (!isValid() || !dest.isValid()) {
 //                LOGE("Invalid source or destination bitmap");
-//                return;
+//                throw std::invalid_argument("Invalid crop");
 //            }
 //
 
             // 3. 检查矩形是否在源位图范围内
-            if (rect.x < 0 || rect.y < 0 ||
-                rect.x + rect.width > cols ||
-                rect.y + rect.height > rows) {
+            if (!data || !rect.width || !rect.height || rect.x > cols || rect.y > rows ||
+                rect.width > cols - rect.x || rect.height > rows - rect.y) {
 //                LOGE("Rect out of bounds: (%d,%d %dx%d) vs bitmap (%dx%d)",
 //                     rect.x, rect.y, rect.width, rect.height, cols, rows);
-                return;
+                throw std::invalid_argument("Invalid crop");
             }
 
 

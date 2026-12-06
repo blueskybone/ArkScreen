@@ -18,9 +18,8 @@ android {
         applicationId = "com.blueskybone.arkscreen"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 16
-        versionName = "2.3.0"
-
+        versionCode = 19
+        versionName = "2.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {
@@ -31,14 +30,21 @@ android {
 
     buildTypes {
         release {
-            // 网络 DTO 依赖 Jackson 反射反序列化。在所有远端响应模型的保留规则验证完成前，
-            // Release 构建必须关闭代码和资源压缩，避免类名或字段被裁剪后线上解析失败。
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // Reflection-based JSON models and the JNI entry point are kept in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        create("r8Probe") {
+            initWith(getByName("release"))
+            isMinifyEnabled = true
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            proguardFiles("proguard-r8-probe.pro")
         }
     }
 
@@ -167,8 +173,11 @@ val generateThirdPartyLicenses by tasks.registering {
 tasks.configureEach {
     if (
         name == "mergeDebugAssets" ||
+        name == "mergeR8ProbeAssets" ||
         name == "mergeReleaseAssets" ||
+        name == "lintVitalAnalyzeR8Probe" ||
         name == "lintVitalAnalyzeRelease" ||
+        name == "generateR8ProbeLintVitalReportModel" ||
         name == "generateReleaseLintVitalReportModel"
     ) {
         dependsOn(generateThirdPartyLicenses)
@@ -181,9 +190,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.coordinatorlayout)
-    implementation(libs.androidx.paging.runtime)
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.androidx.work.runtime)
 
     // Material Design
@@ -197,7 +203,6 @@ dependencies {
     // Koin DI
     implementation(libs.koin.core)
     implementation(libs.koin.android)
-    implementation(libs.koin.android.compat)
 
     // Room 数据库
     ksp(libs.androidx.room.compiler)
@@ -218,7 +223,6 @@ dependencies {
     implementation(libs.timber)
     implementation(libs.easy.window)
     implementation(libs.toaster)
-    implementation(libs.androidx.webkit)
     implementation(libs.mp.android.chart)
     implementation(libs.circular.progressbar)
 

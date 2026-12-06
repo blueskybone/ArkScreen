@@ -106,6 +106,23 @@ object RealTimeMapper {
                 this.routine.campaignTotal = campaign.reward.total
                 this.routine.campaignCurrent = campaign.reward.current
             }
+
+            dataTree.routine?.daily?.let { daily ->
+                this.routine.dailyCurrent = daily.current
+                this.routine.dailyTotal = daily.total
+            }
+            dataTree.routine?.weekly?.let { weekly ->
+                this.routine.weeklyCurrent = weekly.current
+                this.routine.weeklyTotal = weekly.total
+            }
+            dataTree.tower?.reward?.higherItem?.let { higher ->
+                this.routine.towerHigherCurrent = higher.current
+                this.routine.towerHigherTotal = higher.total
+            }
+            dataTree.tower?.reward?.lowerItem?.let { lower ->
+                this.routine.towerLowerCurrent = lower.current
+                this.routine.towerLowerTotal = lower.total
+            }
         }
     }
 
@@ -150,10 +167,10 @@ object RealTimeMapper {
             trainerIsNull = train.trainer == null
 
             train.trainee?.let { trainee ->
+                targetSkill = trainee.targetSkill + 1
                 charInfoMap?.get(trainee.charId)?.let { charInfo ->
                     this.trainee = charInfo.name
                     profession = charInfo.profession
-                    targetSkill = trainee.targetSkill + 1
                 }
             }
 
@@ -227,6 +244,7 @@ object RealTimeMapper {
             var unable = 0
             var complete = 0
             var maxFinishTs = -1L
+            val pendingFinishTimes = mutableListOf<Long>()
 
             recruitNode.forEach { node ->
                 when (node.state) {
@@ -235,6 +253,7 @@ object RealTimeMapper {
                     2 -> {
                         node.finishTs?.let { finishTs ->
                             if (finishTs < currentTs) complete++
+                            else pendingFinishTimes.add(finishTs)
                             maxFinishTs = maxFinishTs.coerceAtLeast(finishTs)
                         }
                     }
@@ -243,6 +262,7 @@ object RealTimeMapper {
 
             max = 4 - unable
             this.complete = complete
+            pendingCompleteTimes = pendingFinishTimes.distinct().sorted()
 
             if (maxFinishTs == -1L || maxFinishTs < currentTs) {
                 remainSecs = -1
@@ -416,7 +436,8 @@ object RealTimeMapper {
             val laborRemain = labor.remainSecs - (currentTs - labor.lastUpdateTime)
 
             current = if (labor.remainSecs <= 0L) {
-                labor.value.coerceIn(0, max)
+                // 回满后 value 仍可能是上次更新时的数量；零剩余时间表示已满。
+                max
             } else {
                 ((currentTs - labor.lastUpdateTime) * (max - labor.value) /
                         labor.remainSecs + labor.value).toInt().coerceIn(0, max)

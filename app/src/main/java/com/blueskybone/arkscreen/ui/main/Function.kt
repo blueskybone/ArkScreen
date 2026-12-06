@@ -5,53 +5,53 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
-import androidx.core.net.toUri
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
-import com.blueskybone.arkscreen.platform.schedule.AttendanceAlarmController
+import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.DialogTimepickerBinding
 import com.blueskybone.arkscreen.databinding.FragmentDashboardBinding
-import com.blueskybone.arkscreen.ui.common.bindinginfo.BackAutoAtd
-import com.blueskybone.arkscreen.ui.common.bindinginfo.FloatWindowAppearance
-import com.blueskybone.arkscreen.ui.common.bindinginfo.NotifyPermission
-import com.blueskybone.arkscreen.ui.common.bindinginfo.OpenAutoStartSettings
-import com.blueskybone.arkscreen.ui.common.bindinginfo.OverlayPermission
-import com.blueskybone.arkscreen.ui.common.bindinginfo.PowerSavingMode
-import com.blueskybone.arkscreen.ui.common.bindinginfo.RecruitMode
+import com.blueskybone.arkscreen.domain.repository.AccountRepository
+import com.blueskybone.arkscreen.domain.usecase.realtime.GetRealTimeUseCase
+import com.blueskybone.arkscreen.platform.notification.RecoveryReminderController
+import com.blueskybone.arkscreen.platform.schedule.AttendanceAlarmController
+import com.blueskybone.arkscreen.platform.time.TimeUtils
+import com.blueskybone.arkscreen.platform.widget.WidgetWorkScheduler
 import com.blueskybone.arkscreen.ui.common.bindinginfo.ScDelay
-import com.blueskybone.arkscreen.ui.common.bindinginfo.ScreenshotDelay
 import com.blueskybone.arkscreen.ui.common.bindinginfo.SetAtdTime
 import com.blueskybone.arkscreen.ui.common.bindinginfo.WidgetUpdateFreq
+import com.blueskybone.arkscreen.ui.common.view.InfoStatusTone
 import com.blueskybone.arkscreen.ui.common.view.PreferenceDialog
+import com.blueskybone.arkscreen.ui.common.view.attendedToday
+import com.blueskybone.arkscreen.ui.common.view.renderInfoStatus
 import com.blueskybone.arkscreen.ui.main.common.PreferenceBinder
-import com.blueskybone.arkscreen.ui.widget.WidgetTemplateLabActivity
 import com.blueskybone.arkscreen.ui.widget.WidgetNext1
 import com.blueskybone.arkscreen.ui.widget.WidgetNext2
 import com.blueskybone.arkscreen.ui.widget.WidgetNext3
 import com.blueskybone.arkscreen.ui.widget.WidgetNext4
-import com.blueskybone.arkscreen.ui.widget.WidgetWorkScheduler
-import com.blueskybone.arkscreen.platform.time.TimeUtils
+import com.blueskybone.arkscreen.ui.widget.WidgetTemplateLabActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
-import java.util.Locale
-import java.time.Instant
-import java.time.ZoneId
 import timber.log.Timber
+import java.util.Locale
 
 /**
  *   Created by blueskybone
@@ -62,7 +62,13 @@ class Function : Fragment() {
     private val prefManager: SettingPrefManager by getKoin().inject()
     private val innerPrefManager: InnerPrefManager by getKoin().inject()
     private val alarmController: AttendanceAlarmController by getKoin().inject()
-    private val model: MainModel by activityViewModel()
+    private val reminders: RecoveryReminderController by getKoin().inject()
+    private val accounts: AccountRepository by getKoin().inject()
+    private val getRealTime: GetRealTimeUseCase by getKoin().inject()
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) Toaster.show(getString(R.string.recovery_notifications_permission))
+    }
+    private val model: MainViewModel by activityViewModel()
 
     private val binding get() = _binding!!
     override fun onCreateView(
@@ -88,32 +94,36 @@ class Function : Fragment() {
         if (_binding != null) renderGroupStatus()
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
     private fun setUpBinding() {
 
+        val autoModeChanged = {
+            getKoin().get<com.blueskybone.arkscreen.platform.tile.RecruitFloatingBallController>().onAutoModeChanged()
+        }
+        PreferenceBinder.bindSubSwitch(
+            binding = binding.RecruitAutoMode,
+            icon = R.drawable.ic_function_auto_recruit,
+            textInfo = com.blueskybone.arkscreen.ui.common.bindinginfo.RecruitAutoMode,
+            pref = prefManager.recruitAutoMode,
+            onCall = autoModeChanged,
+            offCall = autoModeChanged,
+        )
+        binding.RecruitAutoMode.root.setOnClickListener { binding.RecruitAutoMode.Switch.toggle() }
+
+        binding.RecruitMode.Icon.setImageResource(R.drawable.ic_function_result)
+        binding.RecruitMode.Title.setText(R.string.recruit_show_mode)
+        binding.RecruitMode.root.setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), com.blueskybone.arkscreen.ui.recruit.FloatingSettingsActivity::class.java))
+        }
+
         PreferenceBinder.bindPreferenceValue(
-            binding = binding.RecruitMode,
-            context = requireContext(),
-            icon = R.drawable.ic_result_display,
-            listInfo = RecruitMode,
-            pref = prefManager.recruitMode,
-            onClick = null
-        )
-
-        PreferenceBinder.bindPreference(
-            binding = binding.FloatWindowAppearance,
-            context = requireContext(),
-            icon = null,
-            listInfo = FloatWindowAppearance,
-            pref = prefManager.floatWindowAppearance,
-            onClick = null
-        )
-
-
-        PreferenceBinder.bindSubValue(
             binding = binding.ScreenShotDelay,
             context = requireContext(),
-            icon = R.drawable.ic_delay,
-            textInfo = ScreenshotDelay,
+            icon = R.drawable.ic_function_delay,
             listInfo = ScDelay,
             pref = prefManager.screenShotDelay,
             onClick = null
@@ -122,47 +132,55 @@ class Function : Fragment() {
 
         binding.WidgetAppearance.apply {
             Title.text = getString(R.string.widget_appearance)
-            Icon.setImageResource(R.drawable.ic_widget_appearance)
+            Icon.setImageResource(R.drawable.ic_function_widget)
         }
         binding.WidgetAppearance.Layout.setOnClickListener {
             startActivity(Intent(requireContext(), WidgetTemplateLabActivity::class.java))
         }
+        PreferenceBinder.bindSwitch(binding.RecoveryEnabled, R.drawable.ic_recovery_bell,
+            R.string.recovery_push_notifications, prefManager.recoveryNotificationsEnabled,
+            onCall = {
+                if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(requireContext(),
+                        Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                lifecycleScope.launch {
+                    accounts.observeCurrentSkAcc().first()?.let { account ->
+                        getRealTime(account).onFailure { Toaster.show(getString(R.string.recovery_notifications_sync_failed)) }
+                    }
+                }
+            },
+            offCall = { reminders.cancelAll() },
+        )
+        binding.RecoveryEnabled.root.setOnClickListener { binding.RecoveryEnabled.Switch.toggle() }
+        binding.RecoverySettings.Title.setText(R.string.recovery_settings_entry)
+        binding.RecoverySettings.Icon.setImageResource(R.drawable.ic_recovery_settings)
+        binding.RecoveryPermissions.setOnClickListener {
+            PreferenceDialog(requireContext()).add(R.string.notify_permission, R.string.notify_permission_recovery_detail) {
+                (activity as? MainActivity)?.openNotificationSettings(requireContext())
+            }.show()
+        }
+        binding.RecoverySettings.root.setOnClickListener {
+            startActivity(Intent(requireContext(), RecoveryNotificationSettingsActivity::class.java))
+        }
 
-        PreferenceBinder.bindPreference(
+        PreferenceBinder.bindPreferenceValue(
             binding = binding.WidgetRefresh,
             context = requireContext(),
-            icon = R.drawable.ic_refresh,
+            icon = R.drawable.ic_function_refresh,
             listInfo = WidgetUpdateFreq,
             pref = prefManager.widgetUpdateFreq,
             onClick = { WidgetWorkScheduler.ensureScheduled(requireContext()) },
         )
 
 
-        PreferenceBinder.bindPreferenceText(
-            binding = binding.OverlayPermission,
-            icon = null,
-            textInfo = OverlayPermission
-        )
-
-        PreferenceBinder.bindPreferenceText(
-            binding = binding.NotifyPermission,
-            icon = null,
-            textInfo = NotifyPermission
-        )
-
-        PreferenceBinder.bindSubSwitch(
+        PreferenceBinder.bindSwitch(
             binding = binding.PowerSavingMode,
-            icon = R.drawable.ic_data_saver,
-            textInfo = PowerSavingMode,
+            icon = R.drawable.ic_function_saver,
+            text = R.string.power_saving_mode,
             pref = prefManager.powerSavingMode,
             onCall = null,
             offCall = null
-        )
-
-        PreferenceBinder.bindPreferenceText(
-            binding = binding.OpenAutoStartSettings,
-            icon = null,
-            textInfo = OpenAutoStartSettings
         )
 
         binding.RecruitVideo.setOnClickListener {
@@ -178,10 +196,10 @@ class Function : Fragment() {
             }
         }
 
-        PreferenceBinder.bindSubSwitch(
+        PreferenceBinder.bindSwitch(
             binding = binding.BackAutoAtd,
-            icon = R.drawable.ic_check,
-            textInfo = BackAutoAtd,
+            icon = R.drawable.ic_function_check,
+            text = R.string.back_auto_attendance,
             pref = prefManager.backAutoAtd,
             onCall = {
                 alarmController.schedule()
@@ -199,7 +217,7 @@ class Function : Fragment() {
                 R.string.overlay_permission_detail
             ) {
                 (activity as MainActivity?)?.jumpToPermission(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-            }.add(R.string.notify_permission, R.string.notify_permission_detail) {
+            }.add(R.string.notify_permission, R.string.notify_permission_recruit_detail) {
                 (activity as MainActivity?)?.openNotificationSettings(requireContext())
             }.show()
         }
@@ -219,18 +237,11 @@ class Function : Fragment() {
                 R.string.open_auto_start_settings_detail
             ) {
                 openAutoStartSettings(requireContext())
-            }.add(R.string.notify_permission, R.string.notify_permission_detail) {
+            }.add(R.string.notify_permission, R.string.notify_permission_attendance_detail) {
                 (activity as MainActivity?)?.openNotificationSettings(requireContext())
             }.show()
         }
 
-        binding.WidgetInfo.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.account_info)
-                .setMessage(R.string.widget_info)
-                .setNegativeButton(R.string.confirm, null)
-                .show()
-        }
         timePickerBinding()
     }
 
@@ -244,68 +255,69 @@ class Function : Fragment() {
 
         when {
             !Settings.canDrawOverlays(requireContext()) ->
-                binding.RecruitStatus.renderStatus(
+                binding.RecruitStatus.renderInfoStatus(
                     R.string.status_overlay_required,
-                    StatusTone.ERROR,
+                    InfoStatusTone.ERROR,
                 )
             !notificationGranted ->
-                binding.RecruitStatus.renderStatus(
+                binding.RecruitStatus.renderInfoStatus(
                     R.string.status_notification_recommended,
-                    StatusTone.WARNING,
+                    InfoStatusTone.WARNING,
                 )
             else ->
-                binding.RecruitStatus.renderStatus(R.string.status_ready, StatusTone.SUCCESS)
+                binding.RecruitStatus.renderInfoStatus(R.string.status_ready, InfoStatusTone.SUCCESS)
         }
 
         val powerManager =
             requireContext().getSystemService(Context.POWER_SERVICE) as PowerManager
         when {
             !hasInstalledWidget() ->
-                binding.WidgetStatus.renderStatus(
+                binding.WidgetStatus.renderInfoStatus(
                     R.string.status_widget_not_added,
-                    StatusTone.NEUTRAL,
+                    InfoStatusTone.NEUTRAL,
                 )
             !powerManager.isIgnoringBatteryOptimizations(requireContext().packageName) ->
-                binding.WidgetStatus.renderStatus(R.string.status_restricted, StatusTone.WARNING)
-            else -> binding.WidgetStatus.renderStatus(R.string.status_ready, StatusTone.SUCCESS)
+                binding.WidgetStatus.renderInfoStatus(R.string.status_restricted, InfoStatusTone.WARNING)
+            else -> binding.WidgetStatus.renderInfoStatus(R.string.status_ready, InfoStatusTone.SUCCESS)
         }
 
         when {
             !prefManager.backAutoAtd.get() ->
-                binding.AttendanceStatus.renderStatus(
+                binding.AttendanceStatus.renderInfoStatus(
                     R.string.status_disabled,
-                    StatusTone.NEUTRAL,
+                    InfoStatusTone.NEUTRAL,
                 )
             !notificationGranted ->
-                binding.AttendanceStatus.renderStatus(
+                binding.AttendanceStatus.renderInfoStatus(
                     R.string.status_permission_required,
-                    StatusTone.ERROR,
+                    InfoStatusTone.ERROR,
                 )
             hasAttendedToday() ->
-                binding.AttendanceStatus.renderStatus(
+                binding.AttendanceStatus.renderInfoStatus(
                     R.string.status_attended_today,
-                    StatusTone.SUCCESS,
+                    InfoStatusTone.SUCCESS,
                 )
             else ->
-                binding.AttendanceStatus.renderStatus(
-                    R.string.status_enabled,
-                    StatusTone.SUCCESS,
+                binding.AttendanceStatus.renderInfoStatus(
+                    R.string.status_not_attended_today,
+                    InfoStatusTone.WARNING,
                 )
         }
     }
-
-    private enum class StatusTone { SUCCESS, WARNING, ERROR, NEUTRAL }
 
     private enum class FunctionGroup(val storedValue: Int) {
         RECRUIT(1),
         WIDGET(2),
         ATTENDANCE(4),
+        RECOVERY(8),
     }
 
     private fun setUpAccordion() {
         binding.RecruitHeader.setOnClickListener { toggleGroup(FunctionGroup.RECRUIT) }
         binding.WidgetHeader.setOnClickListener { toggleGroup(FunctionGroup.WIDGET) }
         binding.AttendanceHeader.setOnClickListener { toggleGroup(FunctionGroup.ATTENDANCE) }
+
+        binding.RecoveryHeader.setOnClickListener { toggleGroup(FunctionGroup.RECOVERY) }
 
         val stored = innerPrefManager.functionExpandedGroup.get()
         val initial = if (stored == -1) {
@@ -316,12 +328,27 @@ class Function : Fragment() {
 
     private fun toggleGroup(group: FunctionGroup) {
         val current = innerPrefManager.functionExpandedGroup.get().coerceAtLeast(0)
-        renderExpandedGroups(current xor group.storedValue)
+        renderExpandedGroups(current xor group.storedValue, animate = true)
     }
 
-    private fun renderExpandedGroups(expandedGroups: Int, persist: Boolean = true) {
+    private fun renderExpandedGroups(
+        expandedGroups: Int,
+        persist: Boolean = true,
+        animate: Boolean = false,
+    ) {
         fun isExpanded(group: FunctionGroup) =
             expandedGroups and group.storedValue != 0
+
+        if (animate) {
+            TransitionManager.endTransitions(binding.root)
+            TransitionManager.beginDelayedTransition(
+                binding.root,
+                AutoTransition().apply {
+                    ordering = android.transition.TransitionSet.ORDERING_TOGETHER
+                    duration = 140L
+                },
+            )
+        }
 
         binding.RecruitContent.visibility =
             if (isExpanded(FunctionGroup.RECRUIT)) View.VISIBLE else View.GONE
@@ -330,15 +357,23 @@ class Function : Fragment() {
         binding.AttendanceContent.visibility =
             if (isExpanded(FunctionGroup.ATTENDANCE)) View.VISIBLE else View.GONE
 
-        binding.RecruitExpand.animateToGroupState(isExpanded(FunctionGroup.RECRUIT))
-        binding.WidgetExpand.animateToGroupState(isExpanded(FunctionGroup.WIDGET))
-        binding.AttendanceExpand.animateToGroupState(isExpanded(FunctionGroup.ATTENDANCE))
+        binding.RecoveryContent.visibility = if (isExpanded(FunctionGroup.RECOVERY)) View.VISIBLE else View.GONE
+        binding.RecoveryExpand.animateToGroupState(isExpanded(FunctionGroup.RECOVERY), animate)
+
+        binding.RecruitExpand.animateToGroupState(isExpanded(FunctionGroup.RECRUIT), animate)
+        binding.WidgetExpand.animateToGroupState(isExpanded(FunctionGroup.WIDGET), animate)
+        binding.AttendanceExpand.animateToGroupState(isExpanded(FunctionGroup.ATTENDANCE), animate)
 
         if (persist) innerPrefManager.functionExpandedGroup.set(expandedGroups)
     }
 
-    private fun View.animateToGroupState(expanded: Boolean) {
-        animate().rotation(if (expanded) 90f else 0f).setDuration(160L).start()
+    private fun View.animateToGroupState(expanded: Boolean, animated: Boolean) {
+        animate().cancel()
+        if (animated) {
+            animate().rotation(if (expanded) 90f else 0f).setDuration(140L).start()
+        } else {
+            rotation = if (expanded) 90f else 0f
+        }
     }
 
     private fun firstGroupNeedingAttention(): FunctionGroup? {
@@ -365,24 +400,6 @@ class Function : Fragment() {
         return null
     }
 
-    private fun TextView.renderStatus(textRes: Int, tone: StatusTone) {
-        val (container, content) = when (tone) {
-            StatusTone.SUCCESS ->
-                R.color.status_success_container to R.color.status_success_content
-            StatusTone.WARNING ->
-                R.color.status_warning_container to R.color.status_warning_content
-            StatusTone.ERROR ->
-                R.color.status_error_container to R.color.status_error_content
-            StatusTone.NEUTRAL ->
-                R.color.status_neutral_container to R.color.status_neutral_content
-        }
-        setText(textRes)
-        backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(requireContext(), container)
-        )
-        setTextColor(ContextCompat.getColor(requireContext(), content))
-    }
-
     private fun hasInstalledWidget(): Boolean {
         val manager = AppWidgetManager.getInstance(requireContext())
         return listOf(
@@ -397,11 +414,7 @@ class Function : Fragment() {
     }
 
     private fun hasAttendedToday(): Boolean {
-        val timestamp = innerPrefManager.lastAttendanceTs.get()
-        if (timestamp <= 0) return false
-        val zone = ZoneId.of("Asia/Shanghai")
-        return Instant.ofEpochSecond(timestamp).atZone(zone).toLocalDate() ==
-            Instant.now().atZone(zone).toLocalDate()
+        return attendedToday(innerPrefManager.lastAttendanceTs.get())
     }
 
     override fun onDestroy() {
@@ -410,7 +423,7 @@ class Function : Fragment() {
     }
 
     private fun timePickerBinding() {
-        binding.SetAtdTime.Icon.setImageResource(R.drawable.ic_clock)
+        binding.SetAtdTime.Icon.setImageResource(R.drawable.ic_function_clock)
         binding.SetAtdTime.Title.setText(SetAtdTime.title)
         binding.SetAtdTime.SubTitle.setText(SetAtdTime.subTitle)
         val hour = prefManager.alarmAtdHour.get()

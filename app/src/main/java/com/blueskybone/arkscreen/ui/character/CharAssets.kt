@@ -5,26 +5,23 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.viewpager2.adapter.FragmentStateAdapter
-import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
+import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.databinding.ActivityCharAssetsBinding
+import com.blueskybone.arkscreen.ui.UiStatus
 import com.blueskybone.arkscreen.ui.account.AccountMngActivity
 import com.blueskybone.arkscreen.ui.account.LoginWeb
+import com.blueskybone.arkscreen.ui.account.common.bindAccount
+import com.blueskybone.arkscreen.ui.account.common.showAccountChoices
 import com.blueskybone.arkscreen.ui.common.ErrorRecovery
 import com.blueskybone.arkscreen.ui.common.LogManagerActivity
 import com.blueskybone.arkscreen.ui.common.recoveryFor
-import com.blueskybone.arkscreen.ui.common.formatSyncTime
-import com.blueskybone.arkscreen.ui.UiStatus
 import com.hjq.toast.Toaster
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import kotlinx.coroutines.launch
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 
 /**
@@ -34,9 +31,11 @@ import kotlinx.coroutines.launch
 
 class CharAssets : AppCompatActivity() {
 
-    private val model: CharModel by viewModel()
+    private val model: CharViewModel by viewModel()
     private var _binding: ActivityCharAssetsBinding? = null
     private val binding get() = _binding!!
+    private var shareAction: (() -> Unit)? = null
+    private var shareEnabled = true
     private val reauthLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -47,18 +46,11 @@ class CharAssets : AppCompatActivity() {
             model.reauthenticate(token, dId)
         }
     }
-    private val pageChangeCallback = object : OnPageChangeCallback() {
-        override fun onPageSelected(position: Int) {
-            binding.TabLayout.selectTab(binding.TabLayout.getTabAt(position))
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         _binding = ActivityCharAssetsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupBinding()
-        binding.ViewPager.setCurrentItem(savedInstanceState?.getInt(KEY_TAB) ?: 0, false)
         setupObserver()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -68,82 +60,106 @@ class CharAssets : AppCompatActivity() {
     }
 
     private fun setupBinding() {
-        val vp = binding.ViewPager
-        val ta = binding.TabLayout
-        vp.adapter = ViewPagerFragmentAdapter(this)
-
-        ta.addOnTabSelectedListener(object : OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) {
-                vp.currentItem = tab.position
-            }
-
-            override fun onTabUnselected(tab: TabLayout.Tab) {}
-            override fun onTabReselected(tab: TabLayout.Tab) {}
-        })
-
-        vp.registerOnPageChangeCallback(pageChangeCallback)
         setSupportActionBar(binding.Toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        binding.RefreshButton.setOnClickListener { model.refresh() }
+        binding.ShareButton.setOnClickListener { shareAction?.invoke() }
+        binding.FallbackAccount.root.setOnClickListener { chooseAccount(it) }
+    }
+
+    private var accountPopup: ListPopupWindow? = null
+
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
     }
 
     private fun setupObserver() {
+        model.accounts.observe(this) { /* Keep account choices current for the picker. */ }
         model.uiState.observe(this) { value ->
             when (value) {
-                is UiStatus.Loading -> displayLoadingView(value.message ?: "加载中...")
+                is UiStatus.Loading -> displayLoadingView(value.message ?: getString(R.string.loading))
                 is UiStatus.Error -> displayErrorView(value.message)
                 is UiStatus.Empty -> displayEmptyView(value.message)
                 is UiStatus.Success -> displayView()
                 UiStatus.Idle -> Unit
             }
+            renderActions()
         }
-        model.lastSyncAt.observe(this) {
-            renderToolbarSubtitle()
-        }
-        model.syncingState.observe(this) {
-            renderToolbarSubtitle()
+        model.currentAccount.observe(this) { binding.FallbackAccount.bindAccount(it) }
+        model.syncingState.observe(this) { syncing ->
+            binding.RefreshButton.isEnabled = !syncing && model.currentAccount.value != null
+            renderLoading()
+            renderActions()
         }
     }
 
-    private fun renderToolbarSubtitle() {
-        binding.Toolbar.subtitle = when {
-            model.syncingState.value == true ->
-                getString(com.blueskybone.arkscreen.R.string.syncing)
+    fun setShareAction(action: (() -> Unit)?) {
+        shareAction = action
+        renderActions()
+    }
 
-            model.lastSyncAt.value != null ->
-                getString(
-                    com.blueskybone.arkscreen.R.string.last_synced_at,
-                    formatSyncTime(requireNotNull(model.lastSyncAt.value)),
-                )
+    fun setShareEnabled(enabled: Boolean) {
+        shareEnabled = enabled
+        renderActions()
+    }
 
-            else -> null
+    private fun renderActions() {
+        val ui = _binding ?: return
+        val assetsVisible = model.uiState.value is UiStatus.Success
+        ui.FallbackAccount.root.visibility = if (assetsVisible || model.uiState.value is UiStatus.Loading || model.uiState.value == UiStatus.Idle || model.syncingState.value == true) View.GONE else View.VISIBLE
+        ui.ShareButton.visibility = if (assetsVisible) View.VISIBLE else View.GONE
+        ui.ShareButton.isEnabled = shareEnabled && shareAction != null
+    }
+
+    private fun renderLoading() {
+        val syncing = model.syncingState.value == true || model.uiState.value is UiStatus.Loading
+        if (binding.Page.visibility != View.VISIBLE || binding.Loading.visibility == View.VISIBLE) {
+            binding.Loading.visibility = if (syncing) View.VISIBLE else View.GONE
+            if (syncing && binding.AssetsContent.visibility == View.VISIBLE) {
+                binding.Loading.setMessage((model.uiState.value as? UiStatus.Loading)?.message?.takeIf { it.isNotBlank() } ?: getString(com.blueskybone.arkscreen.R.string.syncing))
+            }
+        }
+    }
+
+    fun chooseAccount(anchor: View) {
+        val accounts = model.accounts.value.orEmpty()
+        if (accounts.isEmpty()) {
+            startActivity(Intent(this, AccountMngActivity::class.java))
+            return
+        }
+        accountPopup?.dismiss()
+        accountPopup = showAccountChoices(anchor, accounts, model.currentAccount.value?.uid) { account ->
+            model.selectAccount(account)
         }
     }
 
     private fun displayLoadingView(msg: String) {
-        binding.StatusProgress.visibility = View.VISIBLE
+        binding.Loading.visibility = View.VISIBLE
+        binding.Loading.setMessage(msg)
         binding.StatusIllustration.visibility = View.GONE
-        binding.Page.visibility = View.VISIBLE
-        binding.ViewPager.visibility = View.GONE
+        binding.Page.visibility = View.GONE
+        binding.AssetsContent.visibility = View.GONE
         binding.EmptySummary.visibility = View.GONE
         binding.EmptyAction.visibility = View.GONE
         binding.Message.text = msg
     }
 
     private fun displayErrorView(msg: String) {
-        binding.StatusProgress.visibility = View.GONE
+        binding.Loading.visibility = View.GONE
         binding.StatusIllustration.visibility = View.VISIBLE
         binding.Page.visibility = View.VISIBLE
-        binding.ViewPager.visibility = View.GONE
+        binding.AssetsContent.visibility = View.GONE
         binding.EmptySummary.visibility = View.GONE
         configureRecoveryAction(msg)
         binding.Message.text = msg
     }
 
     private fun displayEmptyView(msg: String) {
-        binding.StatusProgress.visibility = View.GONE
+        binding.Loading.visibility = View.GONE
         binding.StatusIllustration.visibility = View.VISIBLE
         binding.Page.visibility = View.VISIBLE
-        binding.ViewPager.visibility = View.GONE
+        binding.AssetsContent.visibility = View.GONE
         binding.EmptySummary.visibility = View.VISIBLE
         binding.EmptyAction.visibility = View.VISIBLE
         binding.EmptyAction.setText(com.blueskybone.arkscreen.R.string.add_skland_account)
@@ -158,9 +174,7 @@ class CharAssets : AppCompatActivity() {
         binding.EmptyAction.visibility = View.VISIBLE
         when (recoveryFor(message)) {
             ErrorRecovery.RETRY -> {
-                binding.EmptyAction.setText(com.blueskybone.arkscreen.R.string.retry)
-                binding.EmptyAction.setIconResource(com.blueskybone.arkscreen.R.drawable.ic_refresh)
-                binding.EmptyAction.setOnClickListener { model.refresh() }
+                binding.EmptyAction.visibility = View.GONE
             }
             ErrorRecovery.RELOGIN -> {
                 binding.EmptyAction.setText(com.blueskybone.arkscreen.R.string.relogin)
@@ -182,37 +196,17 @@ class CharAssets : AppCompatActivity() {
     }
 
     private fun displayView() {
+        val syncing = model.syncingState.value == true
+        binding.Loading.visibility = if (syncing) View.VISIBLE else View.GONE
+        if (syncing) binding.Loading.setMessage((model.uiState.value as? UiStatus.Loading)?.message?.takeIf { it.isNotBlank() } ?: getString(com.blueskybone.arkscreen.R.string.syncing))
         binding.Page.visibility = View.GONE
-        binding.ViewPager.visibility = View.VISIBLE
-    }
-
-    class ViewPagerFragmentAdapter(fragmentActivity: FragmentActivity) :
-        FragmentStateAdapter(fragmentActivity) {
-        override fun getItemCount(): Int {
-            return 2
-        }
-
-        override fun createFragment(position: Int): Fragment {
-            return when (position) {
-                0 -> CharOwn()
-                else -> CharNotOwn()
-            }
-        }
+        binding.AssetsContent.visibility = View.VISIBLE
     }
 
     override fun onDestroy() {
-        binding.ViewPager.unregisterOnPageChangeCallback(pageChangeCallback)
-        binding.ViewPager.adapter = null
         _binding = null
+        accountPopup?.dismiss()
         super.onDestroy()
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        outState.putInt(KEY_TAB, binding.ViewPager.currentItem)
-        super.onSaveInstanceState(outState)
-    }
-
-    private companion object {
-        const val KEY_TAB = "char_assets_tab"
-    }
 }

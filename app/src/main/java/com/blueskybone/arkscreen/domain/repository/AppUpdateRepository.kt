@@ -1,7 +1,7 @@
 package com.blueskybone.arkscreen.domain.repository
 
-import com.blueskybone.arkscreen.domain.model.DownloadStatus
 import com.blueskybone.arkscreen.domain.model.AppUpdateInfo
+import com.blueskybone.arkscreen.domain.model.DownloadStatus
 import kotlinx.coroutines.flow.Flow
 
 /**

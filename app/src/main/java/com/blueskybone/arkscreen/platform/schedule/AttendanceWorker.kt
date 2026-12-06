@@ -5,8 +5,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
-import com.blueskybone.arkscreen.domain.usecase.attendance.RunAttendanceUseCase
 import com.blueskybone.arkscreen.domain.repository.AttendanceStateRepository
+import com.blueskybone.arkscreen.domain.usecase.attendance.RunAttendanceUseCase
 import com.blueskybone.arkscreen.platform.notification.AttendanceNotificationController
 import kotlinx.coroutines.CancellationException
 import org.koin.java.KoinJavaComponent.getKoin

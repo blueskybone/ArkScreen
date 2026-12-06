@@ -42,6 +42,8 @@ namespace arkscreen {
 
 
     void tag::CutTagBorder(Bitmap8 &src, Bitmap8 &dst, size_t num) {
+        if (!src.data || !src.rows || !src.cols) throw std::invalid_argument("Empty tag");
+        bool bottomFound = false, rightFound = false;
         Rect rc;
         rc.x = 0, rc.y = 0, rc.width = src.cols, rc.height = src.rows;
         size_t rows = src.rows;
@@ -60,13 +62,15 @@ namespace arkscreen {
             }
         }
         // 下边界
-        for (row = rows - 1; row >= 0; row--) {
+        for (row = rows; row-- > 0;) {
             int sum = 0;
             for (col = 0; col < cols; col++) {
                 if (*(src.at(row, col)) == 0)
                     sum++;
             }
             if (sum * 3 > cols) {
+                bottomFound = true;
+                if (row < rc.y) throw std::invalid_argument("Invalid bounds");
                 rc.height = rc.height - rows + 1 + row - rc.y;
                 break;
             }
@@ -84,17 +88,20 @@ namespace arkscreen {
             }
         }
         // 右边界
-        for (col = cols - 1; col >= 0; col--) {
+        for (col = cols; col-- > 0;) {
             int sum = 0;
             for (row = 0; row < rows; row++) {
                 if (*(src.at(row, col)) == 0)
                     sum++;
             }
             if (sum * 2 > rows) {
+                rightFound = true;
+                if (col < rc.x) throw std::invalid_argument("Invalid bounds");
                 rc.width = rc.width - cols + 1 + col - rc.x;
                 break;
             }
         }
+        if (!bottomFound || !rightFound || num >= rc.height) throw std::invalid_argument("Invalid crop height");
         rc.height -= num;
         src.copyRectTo(dst, rc);
     }
@@ -187,33 +194,41 @@ namespace arkscreen {
     }
 
     const char *tag::GetTagText(Bitmap8 &img_tag, Bitmap8 &img_resize, FILE *fp) {
-        size_t min = 100000;
+        size_t min = std::numeric_limits<size_t>::max();
         size_t final_num = 0;
-        uchar *stdData;
+
 
         for (int i = 0; i < TAG_NUM; i++) {
             int num = 30;
             int rows = 0;
             int cols = 0;
 
-            fread(&num, sizeof(int), 1, fp);
-            fread(&rows, sizeof(int), 1, fp);
-            fread(&cols, sizeof(int), 1, fp);
-
-            stdData = (uchar *) malloc(sizeof(uchar) * cols * rows);
-            fread(stdData, sizeof(uchar), cols * rows, fp);
-            //ResizeNearest(img_tag, img_resize, Size(cols, rows));
+            if (fread(&num, sizeof(int), 1, fp) != 1 ||
+                fread(&rows, sizeof(int), 1, fp) != 1 ||
+                fread(&cols, sizeof(int), 1, fp) != 1 ||
+                num < 0 || num >= TAG_NUM || rows <= 0 || cols <= 0 ||
+                static_cast<size_t>(cols) > std::numeric_limits<size_t>::max() / rows) {
+                throw std::runtime_error("Invalid template header");
+            }
+            const size_t pixelCount = static_cast<size_t>(cols) * rows;
+            const long start = ftell(fp);
+            if (start < 0 || fseek(fp, 0, SEEK_END) != 0) throw std::runtime_error("Template seek failed");
+            const long end = ftell(fp);
+            if (end < start || pixelCount > static_cast<size_t>(end - start) || fseek(fp, start, SEEK_SET) != 0) {
+                throw std::runtime_error("Truncated template");
+            }
+            std::vector<uchar> pixels(pixelCount);
+            if (fread(pixels.data(), 1, pixelCount, fp) != pixelCount) throw std::runtime_error("Template read failed");
             ResizeLiner(img_tag, img_resize, Size(cols, rows));
-            uchar *stdData_temp = stdData;
-            size_t val = DifferImage(stdData_temp, img_resize.data_start, rows * cols);
+            uchar *stdData_temp = pixels.data();
+            size_t val = DifferImage(stdData_temp, img_resize.data_start, pixelCount);
 
             if (val < min) {
                 min = val;
                 final_num = num;
             }
             img_resize.release();
-            free(stdData);
-            stdData = nullptr;
+
         }
         return tag_en[final_num];
     }

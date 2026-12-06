@@ -1,5 +1,7 @@
 package com.blueskybone.arkscreen.data.repository
 
+import com.blueskybone.arkscreen.data.common.repositoryResult
+import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
 import com.blueskybone.arkscreen.data.local.room.dao.AccountEfDao
 import com.blueskybone.arkscreen.data.local.room.dao.AccountGcDao
@@ -15,15 +17,13 @@ import com.blueskybone.arkscreen.data.repository.mapper.AccountMapper.toEfEntiti
 import com.blueskybone.arkscreen.data.repository.mapper.AccountMapper.toGcEntities
 import com.blueskybone.arkscreen.data.repository.mapper.AccountMapper.toSkEntities
 import com.blueskybone.arkscreen.data.repository.utils.AccountCodec
-import com.blueskybone.arkscreen.data.common.repositoryResult
-import com.blueskybone.arkscreen.data.common.repositoryResultOf
+import com.blueskybone.arkscreen.data.repository.utils.generateDId
 import com.blueskybone.arkscreen.domain.model.account.AccountType
 import com.blueskybone.arkscreen.domain.repository.AccountRepository
-import com.blueskybone.arkscreen.data.repository.utils.generateDId
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -46,11 +46,13 @@ class AccountRepositoryImpl(
     private val headerProvider: HeaderProvider,
     private val authRemoteDataSource: SklandAuthRemoteDataSource,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val cacheStore: com.blueskybone.arkscreen.data.local.cache.RealtimeCacheStore,
     private val preference: InnerPrefManager
 ) : AccountRepository {
 
     private val currentSkAccIdFlow: Flow<String?> = preference.currentAccountSkUid.flow()
     private val currentGcAccIdFlow: Flow<String?> = preference.currentAccountGcUid.flow()
+    private val currentEfAccIdFlow: Flow<String?> = preference.currentAccountEfUid.flow()
 
     private suspend fun fetchPlayerBinding(
         cred: String,
@@ -196,6 +198,18 @@ class AccountRepositoryImpl(
         }.flowOn(Dispatchers.IO) // 确保数据库操作在 IO 线程
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeCurrentEfAcc(): Flow<DomainAccEf?> =
+        currentEfAccIdFlow.flatMapLatest { accId ->
+            if (accId.isNullOrEmpty()) flowOf(null)
+            else accountEfDao.getAccountFlowByUid(accId)
+                .map { entity -> entity?.let(AccountMapper::toDomain) }
+        }.retryWhen { error, attempt ->
+            Timber.e(error, "Failed to observe current Endfield account; retrying")
+            delay(accountFlowRetryDelay(attempt))
+            true
+        }.flowOn(dispatcher)
+
     /**
      * 密码登录森空岛账号
      * 参考 ZOOT 项目的登录流程
@@ -283,6 +297,10 @@ class AccountRepositoryImpl(
         preference.currentAccountSkUid.set(account.uid)
     }
 
+    override fun setCurrentAccountEf(account: DomainAccEf): Result<Unit> = repositoryResult {
+        preference.currentAccountEfUid.set(account.uid)
+    }
+
     private fun accountFlowRetryDelay(attempt: Long): Long =
         ACCOUNT_FLOW_RETRY_DELAY_MS * (attempt + 1).coerceAtMost(
             ACCOUNT_FLOW_MAX_RETRY_DELAY_MS / ACCOUNT_FLOW_RETRY_DELAY_MS
@@ -291,9 +309,15 @@ class AccountRepositoryImpl(
     override suspend fun deleteAccount(account: DomainAcc): Result<Unit> = repositoryResultOf {
         //先识别一下类型。然后根据类型去删对应表单。
         when (account) {
-            is DomainAccSk -> accountSkDao.deleteByUid(account.uid)
+            is DomainAccSk -> {
+                accountSkDao.deleteByUid(account.uid)
+                cacheStore.delete("arknights", account.channelMasterId, account.uid)
+            }
             is DomainAccGc -> accountGcDao.deleteByUid(account.uid)
-            is DomainAccEf -> accountEfDao.deleteByUid(account.uid)
+            is DomainAccEf -> {
+                accountEfDao.deleteByUid(account.uid)
+                cacheStore.delete("endfield", account.serverId, account.uid)
+            }
         }
     }
 

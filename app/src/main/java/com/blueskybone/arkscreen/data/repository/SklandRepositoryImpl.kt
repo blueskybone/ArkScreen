@@ -1,39 +1,43 @@
 package com.blueskybone.arkscreen.data.repository
 
-import com.blueskybone.arkscreen.data.local.pref.CachePrefManager
+import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.data.network.ApiService
 import com.blueskybone.arkscreen.data.network.auth.HeaderProvider
 import com.blueskybone.arkscreen.data.network.auth.SklandAuthRemoteDataSource
 import com.blueskybone.arkscreen.data.network.model.AttendanceEndfieldResponse
-import com.blueskybone.arkscreen.data.network.model.Awards
-import com.fasterxml.jackson.databind.JsonNode
 import com.blueskybone.arkscreen.data.network.model.AttendanceRequest
 import com.blueskybone.arkscreen.data.network.model.AttendanceResponse
+import com.blueskybone.arkscreen.data.network.model.Awards
+import com.blueskybone.arkscreen.data.network.model.EndfieldCardDetail
 import com.blueskybone.arkscreen.data.network.model.PlayerInfoResp
 import com.blueskybone.arkscreen.data.network.safeApiCall
+import com.blueskybone.arkscreen.data.repository.mapper.EndfieldRealtimeMapper
 import com.blueskybone.arkscreen.data.repository.mapper.OperatorMapper
 import com.blueskybone.arkscreen.data.repository.mapper.RealTimeMapper
-import com.blueskybone.arkscreen.data.common.repositoryResultOf
+import com.blueskybone.arkscreen.data.repository.mapper.toDomain
 import com.blueskybone.arkscreen.domain.model.account.AccountEf
 import com.blueskybone.arkscreen.domain.model.account.AccountSk
 import com.blueskybone.arkscreen.domain.model.cache.ApCache
 import com.blueskybone.arkscreen.domain.model.cache.CacheAccountInfo
+import com.blueskybone.arkscreen.domain.model.cache.EndfieldStaminaCache
 import com.blueskybone.arkscreen.domain.model.cache.LaborCache
 import com.blueskybone.arkscreen.domain.model.cache.MeetCache
 import com.blueskybone.arkscreen.domain.model.cache.RecruitCache
 import com.blueskybone.arkscreen.domain.model.cache.RefreshCache
 import com.blueskybone.arkscreen.domain.model.cache.TrainCache
-import com.blueskybone.arkscreen.domain.model.operator.Operator
 import com.blueskybone.arkscreen.domain.model.operator.OperatorAssets
+import com.blueskybone.arkscreen.domain.model.operator.endfield.EndfieldCharacterAssets
+import com.blueskybone.arkscreen.domain.model.realtime.EndfieldRealtimeSnapshot
 import com.blueskybone.arkscreen.domain.model.realtime.RealTimeData
 import com.blueskybone.arkscreen.domain.repository.SklandRepository
+import com.fasterxml.jackson.databind.JsonNode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import java.io.IOException
 import java.net.SocketTimeoutException
-import timber.log.Timber
 
 /**
  * Created by blueskybone
@@ -43,7 +47,7 @@ class SklandRepositoryImpl(
     private val api: ApiService,
     private val headerProvider: HeaderProvider,
     private val authRemoteDataSource: SklandAuthRemoteDataSource,
-    private val prefManager: CachePrefManager
+    private val cacheStore: com.blueskybone.arkscreen.data.local.cache.RealtimeCacheStore
 ) : SklandRepository {
 
 
@@ -204,6 +208,58 @@ class SklandRepositoryImpl(
             }
         }
 
+    override suspend fun fetchEndfieldCharacters(account: AccountEf): Result<EndfieldCharacterAssets> =
+        repositoryResultOf {
+            withContext(Dispatchers.IO) {
+                val detail = fetchEndfieldCardDetail(account)
+                EndfieldCharacterAssets(
+                    characters = requireNotNull(detail.chars) {
+                        "终末地角色数据缺少 chars 字段"
+                    }.map { it.toDomain() },
+                    avatarUrl = detail.base?.avatarUrl,
+                )
+            }
+        }
+
+    override suspend fun fetchEndfieldRealtime(account: AccountEf): Result<EndfieldRealtimeSnapshot> =
+        repositoryResultOf {
+            withContext(Dispatchers.IO) {
+                EndfieldRealtimeMapper.toDomain(fetchEndfieldCardDetail(account)).also { snapshot ->
+                    snapshot.stamina?.let { stamina ->
+                        val current = stamina.baseValue
+                        val maximum = stamina.maxValue
+                        val sampledAt = stamina.sampledAt?.takeIf { it > 0 } ?: System.currentTimeMillis() / 1000
+                        if (current != null && maximum != null) {
+                            cacheStore.writeEndfield(account, EndfieldStaminaCache(
+                                uid = account.uid,
+                                sampledAt = sampledAt,
+                                current = current,
+                                maximum = maximum,
+                                fullAt = stamina.fullAt ?: 0,
+                            ))
+                        }
+                    }
+                }
+            }
+        }
+
+    override suspend fun getEndfieldStaminaCache(account: AccountEf): EndfieldStaminaCache = cacheStore.readEndfield(account)
+
+    private suspend fun fetchEndfieldCardDetail(account: AccountEf): EndfieldCardDetail {
+        val cred = authRemoteDataSource.fetchCredential(account.token, account.dId)
+        val path = "/api/v1/game/endfield/card/detail"
+        val params = "roleId=${account.roleId}&serverId=${account.serverId}"
+        val headers = headerProvider.createSignHeaders(
+            path, cred.cred, cred.token, params, account.dId,
+        ) + ("sk-game-role" to "3_${account.roleId}_${account.serverId}")
+        val response = safeApiCall(
+            call = { api.getEndfieldCardDetail(account.roleId, account.serverId, headers) },
+            errorMessage = "获取终末地数据失败",
+        )
+        check(response.code == 0) { response.message ?: "终末地数据加载失败" }
+        return requireNotNull(response.data?.detail) { "终末地数据缺少 detail 字段" }
+    }
+
     override suspend fun fetchAkCheckResult(account: AccountSk): Result<String> = repositoryResultOf {
         withContext(Dispatchers.IO) {
             retryTransientAttendance {
@@ -288,7 +344,7 @@ class SklandRepositoryImpl(
             normalized.contains("socket is closed")
     }
 
-    override fun setRealTimeCache(account: AccountSk, realTimeData: RealTimeData) {
+    override suspend fun setRealTimeCache(account: AccountSk, realTimeData: RealTimeData) {
         val apCache = ApCache(
             realTimeData.currentTs,
             realTimeData.apInfo.remainSecs,
@@ -333,47 +389,13 @@ class SklandRepositoryImpl(
             realTimeData.meeting.isNull
         )
 
-        prefManager.apCache.set(apCache)
-        prefManager.laborCache.set(laborCache)
-        prefManager.trainCache.set(trainCache)
-        prefManager.recruitCache.set(recruitCache)
-        prefManager.refreshCache.set(refreshCache)
-        prefManager.meetCache.set(meetCache)
-        // 最后写入缓存所属账号，确保消费者只在完整快照落盘后切换展示对象。
-        prefManager.accountInfo.set(
-            CacheAccountInfo(
-                uid = account.uid,
-                nickname = account.nickName,
-                official = account.official,
-            )
-        )
+        cacheStore.write(account, com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot(
+            CacheAccountInfo(account.uid, account.nickName, account.official),
+            apCache, laborCache, trainCache, recruitCache, refreshCache, meetCache,
+        ))
     }
 
-    override fun getApCache(): ApCache {
-        return prefManager.apCache.get()
-    }
-
-    override fun getCacheAccountInfo(): CacheAccountInfo = prefManager.accountInfo.get()
-
-    override fun getTrainCache(): TrainCache {
-        return prefManager.trainCache.get()
-    }
-
-    override fun getLaborCache(): LaborCache {
-        return prefManager.laborCache.get()
-    }
-
-    override fun getRecruitCache(): RecruitCache {
-        return prefManager.recruitCache.get()
-    }
-
-    override fun getRefreshCache(): RefreshCache {
-        return prefManager.refreshCache.get()
-    }
-
-    override fun getMeetCache(): MeetCache {
-        return prefManager.meetCache.get()
-    }
+    override suspend fun getRealtimeCache(account: AccountSk) = cacheStore.read(account)
 
     private companion object {
         const val ATTENDANCE_MAX_ATTEMPTS = 2

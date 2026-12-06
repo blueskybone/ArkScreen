@@ -3,47 +3,48 @@ package com.blueskybone.arkscreen.ui.character
 import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.Parcelable
-import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import androidx.core.view.isGone
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.ConcatAdapter
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.databinding.DialogCharBinding
 import com.blueskybone.arkscreen.databinding.DialogOperatorPosterPreviewBinding
 import com.blueskybone.arkscreen.databinding.FragmentCharBinding
+import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStrYMD
 import com.blueskybone.arkscreen.ui.character.adapter.CharAdapter
 import com.blueskybone.arkscreen.ui.character.adapter.CharHeaderAdapter
 import com.blueskybone.arkscreen.ui.character.adapter.ViewType
-import com.blueskybone.arkscreen.ui.character.export.OperatorPosterRenderer
 import com.blueskybone.arkscreen.ui.character.export.OperatorPosterProgress
+import com.blueskybone.arkscreen.ui.character.export.OperatorPosterRenderer
 import com.blueskybone.arkscreen.ui.common.adapter.ItemListener
+import com.blueskybone.arkscreen.ui.common.openLink
 import com.blueskybone.arkscreen.ui.common.view.FlowRadioGroup
 import com.blueskybone.arkscreen.ui.common.view.getFlowRadioGroup
 import com.blueskybone.arkscreen.ui.common.view.profImageButton
 import com.blueskybone.arkscreen.ui.common.view.tagButton
-import com.blueskybone.arkscreen.platform.time.TimeUtils.getTimeStrYMD
-import com.blueskybone.arkscreen.ui.common.openLink
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.hjq.toast.Toaster
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,12 +61,18 @@ import java.net.URLEncoder
 
 class CharOwn : Fragment() {
 
-    private val model: CharModel by activityViewModel()
+    private val model: CharViewModel by activityViewModel()
     private var _binding: FragmentCharBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var adapter: CharAdapter
-    private val headerAdapter = CharHeaderAdapter()
+    private var showingMissing = false
+    private val headerAdapter = CharHeaderAdapter(
+        onAccountClick = { (activity as? CharAssets)?.chooseAccount(it) },
+        onFilterClick = { showFilterDialog() },
+        onViewClick = { model.toggleViewType() },
+        onMissingClick = { showMissing(!showingMissing) },
+    )
     private val launcherForTxt =
         registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
             val context = context ?: return@registerForActivityResult
@@ -75,7 +82,7 @@ class CharOwn : Fragment() {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { output ->
                             output.write(model.generateExportText().toByteArray())
-                        } ?: error("无法创建导出文件")
+                        } ?: error(getString(R.string.error_export_file_create))
                     }
                 }
                 result.onSuccess {
@@ -95,9 +102,9 @@ class CharOwn : Fragment() {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { output ->
                             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                                "图片编码失败"
+                                getString(R.string.error_image_encode)
                             }
-                        } ?: error("无法创建导出文件")
+                        } ?: error(getString(R.string.error_export_file_create))
                     }
                 }
                 pendingPoster = null
@@ -149,38 +156,58 @@ class CharOwn : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        pendingScrollState = savedInstanceState?.getParcelable(KEY_SCROLL_STATE)
+        (activity as? CharAssets)?.setShareAction(::showExportOptions)
+        model.accountAvatarUrl.observe(viewLifecycleOwner, headerAdapter::submitAvatar)
+        model.currentAccount.observe(viewLifecycleOwner, headerAdapter::submitAccount)
+        pendingScrollState = savedInstanceState?.let { androidx.core.os.BundleCompat.getParcelable(it, KEY_SCROLL_STATE, Parcelable::class.java) }
         adapter = CharAdapter(requireContext(), 24, adapterListener)
         setupBinding()
-        setUpObserver()
-        setButtonLayout()
-        restoreFilterSelection()
+        model.charsNotOwnList.observe(viewLifecycleOwner) {
+            headerAdapter.missing = it
+            if (showingMissing) headerAdapter.notifyItemChanged(0)
+        }
+        model.update.observe(viewLifecycleOwner) {
+            headerAdapter.updated = getString(R.string.last_update, it)
+            if (showingMissing) headerAdapter.notifyItemChanged(0)
+        }
         setupListener()
+        showMissing(savedInstanceState?.getBoolean("show_missing") ?: showingMissing)
+        setUpObserver()
+        renderFilterLabel()
+    }
+
+    private fun showMissing(show: Boolean) {
+        showingMissing = show
+        val list = binding.RecyclerView.adapter as ConcatAdapter
+        if (show) list.removeAdapter(adapter) else if (adapter !in list.adapters) list.addAdapter(adapter)
+        headerAdapter.showMissing = show
+        headerAdapter.notifyItemChanged(0)
     }
 
     private fun updateLayout(viewType: ViewType) {
         if (currentViewType == viewType) return
         currentViewType = viewType
         adapter.setViewType(viewType)
+        headerAdapter.submitViewType(viewType)
 
         when (viewType) {
             ViewType.LIST -> {
                 binding.RecyclerView.layoutManager = LinearLayoutManager(requireContext())
-                binding.ViewChanger.setIconResource(R.drawable.ic_list)
             }
 
             ViewType.GRID -> {
                 binding.RecyclerView.layoutManager = createGridLayoutManager()
-                binding.ViewChanger.setIconResource(R.drawable.ic_grid)
             }
         }
-        headerAdapter.setViewType(viewType)
         binding.RecyclerView.invalidateItemDecorations()
     }
 
-    private fun setButtonLayout() {
-        val linearLayout = binding.FilterContent
-        linearLayout.removeAllViews()
+    private fun createFilterContent(): LinearLayout {
+        val padding = (16 * resources.displayMetrics.density).toInt()
+        val linearLayout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padding, padding, padding, padding)
+        }
         profRadioGroup = getFlowRadioGroup(requireContext())
         for ((idx, prof) in profList.withIndex()) {
             val but = profImageButton(requireContext(), profListIcon[idx], prof)
@@ -201,6 +228,23 @@ class CharOwn : Fragment() {
             rarityRadioGroup.addView(but)
         }
         linearLayout.addView(rarityRadioGroup)
+        return linearLayout
+    }
+
+    private fun showFilterDialog() {
+        val content = createFilterContent()
+        restoreFilterSelection()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.filter)
+            .setView(content)
+            .setPositiveButton(R.string.confirm) { _, _ -> submitFilter() }
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.clear) { _, _ ->
+                scrollToTopOnNextData = true
+                model.applyFilter(null, CharViewModel.EvolveFilter.ALL, CharViewModel.RarityFilter.ALL)
+                renderFilterLabel()
+            }
+            .show()
     }
 
     private fun setupListener() {
@@ -222,6 +266,56 @@ class CharOwn : Fragment() {
         binding.RecyclerView.addItemDecoration(object : RecyclerView.ItemDecoration() {
             private val outer = (11 * resources.displayMetrics.density).toInt()
             private val inner = (2 * resources.displayMetrics.density).toInt()
+            private val radius = resources.getDimension(R.dimen.card_corner_radius)
+            private val dividerInset = (8 * resources.displayMetrics.density).toInt()
+            private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = ContextCompat.getColor(requireContext(), R.color.app_surface)
+            }
+            private val listDivider = requireContext()
+                .obtainStyledAttributes(intArrayOf(android.R.attr.listDivider))
+                .let { attributes ->
+                    attributes.getDrawable(0).also { attributes.recycle() }
+                }
+
+            override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+                if (currentViewType != ViewType.LIST) return
+                val lastPosition = parent.adapter?.itemCount?.minus(1) ?: return
+                for (index in 0 until parent.childCount) {
+                    val child = parent.getChildAt(index)
+                    val position = parent.getChildAdapterPosition(child)
+                    if (position <= 0) continue // Position 0 is the separate statistics header.
+                    val left = child.left.toFloat()
+                    val top = child.top.toFloat()
+                    val right = child.right.toFloat()
+                    val bottom = child.bottom.toFloat()
+                    when {
+                        position == 1 -> {
+                            canvas.drawRoundRect(left, top, right, bottom, radius, radius, cardPaint)
+                            if (position != lastPosition) canvas.drawRect(left, top + radius, right, bottom, cardPaint)
+                        }
+                        position == lastPosition -> {
+                            canvas.drawRoundRect(left, top, right, bottom, radius, radius, cardPaint)
+                            canvas.drawRect(left, top, right, bottom - radius, cardPaint)
+                        }
+                        else -> canvas.drawRect(left, top, right, bottom, cardPaint)
+                    }
+                }
+            }
+
+            override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+                if (currentViewType != ViewType.LIST) return
+                val lastPosition = parent.adapter?.itemCount?.minus(1) ?: return
+                for (index in 0 until parent.childCount) {
+                    val child = parent.getChildAt(index)
+                    val position = parent.getChildAdapterPosition(child)
+                    if (position <= 0 || position >= lastPosition) continue
+                    val y = child.bottom - 1
+                    listDivider?.apply {
+                        setBounds(child.left + dividerInset, y, child.right - dividerInset, y + 1)
+                        draw(canvas)
+                    }
+                }
+            }
 
             override fun getItemOffsets(
                 outRect: Rect,
@@ -229,8 +323,10 @@ class CharOwn : Fragment() {
                 parent: RecyclerView,
                 state: RecyclerView.State,
             ) {
-                if ((currentViewType ?: ViewType.GRID) != ViewType.GRID) return
                 val position = parent.getChildAdapterPosition(view)
+                if (currentViewType == ViewType.LIST) {
+                    return
+                }
                 if (position <= 0) return
                 val gridPosition = position - 1
                 if (gridPosition % 2 == 0) {
@@ -241,41 +337,11 @@ class CharOwn : Fragment() {
             }
         })
 
-        binding.Filter.setOnClickListener {
-            if (binding.ButtonLayout.isGone) {
-                binding.ButtonLayout.visibility = View.VISIBLE
-                binding.FrameDialog.visibility = View.VISIBLE
-                binding.ButtonLayout.requestFocus()
-            } else {
-                binding.ButtonLayout.visibility = View.GONE
-                binding.FrameDialog.visibility = View.GONE
-
-                submitFilter()
-            }
-        }
-
-        binding.ButtonLayout.setOnClickListener {
-            // 空实现，拦截点击，防止点击事件穿透
-        }
-
-
-        binding.Export.setOnClickListener {
-            showExportOptions()
-        }
-        binding.FrameDialog.setOnClickListener {
-            binding.ButtonLayout.visibility = View.GONE
-            binding.FrameDialog.visibility = View.GONE
-
-            submitFilter()
-        }
-        binding.ViewChanger.setOnClickListener {
-            model.toggleViewType()
-        }
     }
 
     private fun showExportOptions() {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.export)
+            .setTitle(R.string.share)
             .setItems(
                 arrayOf(
                     getString(R.string.export_text),
@@ -303,10 +369,11 @@ class CharOwn : Fragment() {
             return
         }
 
-        binding.Export.isEnabled = false
+        (activity as? CharAssets)?.setShareEnabled(false)
         val appContext = requireContext().applicationContext
-        val progressView = layoutInflater.inflate(R.layout.dialog_operator_poster_loading, null)
-        val progressText = progressView.findViewById<TextView>(R.id.PosterProgress)
+        val progressView = layoutInflater.inflate(R.layout.dialog_loading, null) as
+            com.blueskybone.arkscreen.ui.common.view.StarterLoadingView
+        progressView.setMessage(R.string.operator_poster_preparing)
         val loadingDialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.operator_poster_loading_title)
             .setView(progressView)
@@ -327,7 +394,7 @@ class CharOwn : Fragment() {
                     OperatorPosterRenderer(appContext).render(poster) { progress ->
                         withContext(Dispatchers.Main.immediate) {
                             if (_binding != null) {
-                                progressText.text = when (progress) {
+                                progressView.setMessage(when (progress) {
                                     is OperatorPosterProgress.LoadingResources -> getString(
                                         R.string.operator_poster_loading_progress,
                                         progress.completed,
@@ -335,7 +402,7 @@ class CharOwn : Fragment() {
                                     )
                                     OperatorPosterProgress.Drawing ->
                                         getString(R.string.operator_poster_drawing)
-                                }
+                                })
                             }
                         }
                     }
@@ -353,7 +420,7 @@ class CharOwn : Fragment() {
                 posterJob = null
                 posterLoadingDialog?.dismiss()
                 posterLoadingDialog = null
-                _binding?.Export?.isEnabled = true
+                (activity as? CharAssets)?.setShareEnabled(true)
             }
         }
     }
@@ -381,11 +448,11 @@ class CharOwn : Fragment() {
             val uri = runCatching {
                 withContext(Dispatchers.IO) {
                     val directory = File(context.cacheDir, "operator_posters")
-                    check(directory.exists() || directory.mkdirs()) { "无法创建分享缓存" }
+                    check(directory.exists() || directory.mkdirs()) { getString(R.string.error_share_cache_create) }
                     val file = File(directory, "${safeFileName()}_six_star_e2.png")
                     file.outputStream().use { output ->
                         check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                            "图片编码失败"
+                            getString(R.string.error_image_encode)
                         }
                     }
                     FileProvider.getUriForFile(
@@ -430,6 +497,7 @@ class CharOwn : Fragment() {
     private fun setUpObserver() {
         model.charsList.observe(viewLifecycleOwner) { value ->
             adapter.refreshData(value)
+            renderFilterLabel()
             val scrollState = pendingScrollState
             if (scrollState != null) {
                 binding.RecyclerView.layoutManager?.onRestoreInstanceState(scrollState)
@@ -441,12 +509,6 @@ class CharOwn : Fragment() {
         }
         model.statistic.observe(viewLifecycleOwner) { statistic ->
             headerAdapter.submitStatistic(statistic)
-        }
-        model.currentAccount.observe(viewLifecycleOwner) { account ->
-            headerAdapter.submitAccount(account)
-        }
-        model.accountAvatarUrl.observe(viewLifecycleOwner) { avatarUrl ->
-            headerAdapter.submitAccountAvatar(avatarUrl)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -469,18 +531,29 @@ class CharOwn : Fragment() {
         val filter2 = id2.takeIf { it != View.NO_ID }
             ?.let { levelRadioGroup.findViewById<View>(it) }
             ?.let { levelRadioGroup.indexOfChild(it) }
-            ?.let { CharModel.EvolveFilter.entries.getOrNull(it + 1) }
-            ?: CharModel.EvolveFilter.ALL
+            ?.let { CharViewModel.EvolveFilter.entries.getOrNull(it + 1) }
+            ?: CharViewModel.EvolveFilter.ALL
 
         val id3 = rarityRadioGroup.getCheckedRadioButtonId()
         val filter3 = id3.takeIf { it != View.NO_ID }
             ?.let { rarityRadioGroup.findViewById<View>(it) }
             ?.let { rarityRadioGroup.indexOfChild(it) }
-            ?.let { CharModel.RarityFilter.entries.getOrNull(it + 1) }
-            ?: CharModel.RarityFilter.ALL
+            ?.let { CharViewModel.RarityFilter.entries.getOrNull(it + 1) }
+            ?: CharViewModel.RarityFilter.ALL
 
         scrollToTopOnNextData = true
         model.applyFilter(filter1, filter2, filter3)
+        renderFilterLabel()
+    }
+
+    private fun renderFilterLabel() {
+        val filter = model.currentFilter
+        val active = listOf(
+            filter.profession != null,
+            filter.evolve != CharViewModel.EvolveFilter.ALL,
+            filter.rarity != CharViewModel.RarityFilter.ALL,
+        ).any { it }
+        headerAdapter.submitFilterCount(if (active) model.charsList.value?.size ?: 0 else -1)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -488,6 +561,7 @@ class CharOwn : Fragment() {
             KEY_SCROLL_STATE,
             binding.RecyclerView.layoutManager?.onSaveInstanceState(),
         )
+        outState.putBoolean("show_missing", showingMissing)
         super.onSaveInstanceState(outState)
     }
 
@@ -498,11 +572,11 @@ class CharOwn : Fragment() {
                 profRadioGroup.getChildAt(index)?.let { profRadioGroup.check(it.id) }
             }
         }
-        if (filter.evolve != CharModel.EvolveFilter.ALL) {
+        if (filter.evolve != CharViewModel.EvolveFilter.ALL) {
             levelRadioGroup.getChildAt(filter.evolve.ordinal - 1)
                 ?.let { levelRadioGroup.check(it.id) }
         }
-        if (filter.rarity != CharModel.RarityFilter.ALL) {
+        if (filter.rarity != CharViewModel.RarityFilter.ALL) {
             rarityRadioGroup.getChildAt(filter.rarity.ordinal - 1)
                 ?.let { rarityRadioGroup.check(it.id) }
         }
@@ -517,13 +591,13 @@ class CharOwn : Fragment() {
                 binding.Level.text = item.level.toString()
 
                 binding.Profession.setImageResource(
-                    profIconMap[item.profession] ?: R.drawable.skill_icon_default
+                    profIconMap[item.profession] ?: 0
                 )
                 binding.Potential.setImageResource(
-                    potentialIconMap[item.potentialRank] ?: R.drawable.skill_icon_default
+                    potentialIconMap[item.potentialRank] ?: 0
                 )
                 binding.Evolve.setImageResource(
-                    evolveIconMap[item.evolvePhase] ?: R.drawable.skill_icon_default
+                    evolveIconMap[item.evolvePhase] ?: 0
                 )
 
                 val colorId = rarityColorMap[item.rarity + 1] ?: R.color.red
@@ -613,6 +687,7 @@ class CharOwn : Fragment() {
     }
 
     override fun onDestroyView() {
+        (activity as? CharAssets)?.setShareAction(null)
         posterJob?.cancel()
         posterJob = null
         posterLoadingDialog?.dismiss()

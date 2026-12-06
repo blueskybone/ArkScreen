@@ -2,16 +2,16 @@ package com.blueskybone.arkscreen.ui.widget.model
 
 import android.content.Context
 import com.blueskybone.arkscreen.R
-import com.blueskybone.arkscreen.data.local.pref.CachePrefManager
 import com.blueskybone.arkscreen.data.local.pref.SettingPrefManager
 import com.blueskybone.arkscreen.domain.model.attendance.AccountAttendanceState
+import com.blueskybone.arkscreen.domain.model.cache.RealtimeCacheSnapshot
 import com.blueskybone.arkscreen.domain.service.AppClock
 import com.blueskybone.arkscreen.platform.time.TimeUtils
 
 /** 将当前缓存快照映射为可直接展示的桌面组件信息。 */
 class WidgetInfoMapper(
     private val context: Context,
-    private val cache: CachePrefManager,
+    private val cache: RealtimeCacheSnapshot,
     private val settings: SettingPrefManager,
     private val appClock: AppClock,
 ) {
@@ -29,7 +29,7 @@ class WidgetInfoMapper(
     )
 
     private fun mapSanity(now: Long): WidgetInfoItem {
-        val source = cache.apCache.get()
+        val source = cache.apCache
         if (source.isnull) return unavailable(WidgetInfoType.SANITY, R.string.ap)
         val current = when {
             source.current >= source.max -> source.current.toLong()
@@ -42,13 +42,13 @@ class WidgetInfoMapper(
             type = WidgetInfoType.SANITY,
             titleRes = R.string.ap,
             value = "$current / ${source.max}",
-            restTime = if (full) completed() else "${remaining(source.recoverTime - now)}后回满",
+            restTime = if (full) completed() else context.getString(R.string.widget_full_after, remaining(source.recoverTime - now)),
             state = if (full) WidgetInfoState.ATTENTION else WidgetInfoState.NORMAL,
         )
     }
 
     private fun mapDrone(now: Long): WidgetInfoItem {
-        val source = cache.laborCache.get()
+        val source = cache.laborCache
         if (source.isnull) return unavailable(WidgetInfoType.DRONE, R.string.labor)
         val remainingSeconds = (source.remainSec - now + source.lastSyncTs).coerceAtLeast(0L)
         val current = if (source.remainSec <= 0 || remainingSeconds == 0L) {
@@ -63,13 +63,13 @@ class WidgetInfoMapper(
             type = WidgetInfoType.DRONE,
             titleRes = R.string.labor,
             value = "$current / ${source.max}",
-            restTime = if (full) completed() else "${remaining(remainingSeconds)}后回满",
+            restTime = if (full) completed() else context.getString(R.string.widget_full_after, remaining(remainingSeconds)),
             state = if (full) WidgetInfoState.ATTENTION else WidgetInfoState.NORMAL,
         )
     }
 
     private fun mapRecruitment(now: Long): WidgetInfoItem {
-        val source = cache.recruitCache.get()
+        val source = cache.recruitCache
         if (source.isNull) return unavailable(WidgetInfoType.RECRUITMENT, R.string.recruit)
         val completedCount = when {
             source.completeTime == -1L -> source.complete
@@ -83,7 +83,7 @@ class WidgetInfoMapper(
             value = "$completedCount / ${source.max}",
             restTime = when {
                 completedCount >= source.max -> completed()
-                hasPendingCompletion -> "${remaining(source.completeTime - now)}后完成"
+                hasPendingCompletion -> context.getString(R.string.widget_complete_after, remaining(source.completeTime - now))
                 else -> null
             },
             state = if (completedCount > 0) WidgetInfoState.COMPLETED else WidgetInfoState.NORMAL,
@@ -91,7 +91,7 @@ class WidgetInfoMapper(
     }
 
     private fun mapRecruitmentRefresh(now: Long): WidgetInfoItem {
-        val source = cache.refreshCache.get()
+        val source = cache.refreshCache
         if (source.isNull) {
             return unavailable(WidgetInfoType.RECRUITMENT_REFRESH, R.string.recruit_refresh)
         }
@@ -106,7 +106,7 @@ class WidgetInfoMapper(
             value = "$count / ${source.max}",
             restTime = when {
                 count >= source.max -> completed()
-                source.completeTime > now -> "${remaining(source.completeTime - now)}后恢复"
+                source.completeTime > now -> context.getString(R.string.widget_recover_after, remaining(source.completeTime - now))
                 else -> null
             },
             state = if (count >= source.max) WidgetInfoState.COMPLETED else WidgetInfoState.NORMAL,
@@ -114,13 +114,13 @@ class WidgetInfoMapper(
     }
 
     private fun mapTraining(now: Long): WidgetInfoItem {
-        val source = cache.trainCache.get()
+        val source = cache.trainCache
         if (source.isnull) return unavailable(WidgetInfoType.TRAINING, R.string.train)
         return when {
             source.status == -1L -> item(
                 WidgetInfoType.TRAINING,
                 R.string.train,
-                value = context.getString(R.string.widget_idle),
+                value = context.getString(R.string.status_idle),
                 restTime = null,
                 state = WidgetInfoState.IDLE,
             )
@@ -135,7 +135,7 @@ class WidgetInfoMapper(
                 WidgetInfoType.TRAINING,
                 R.string.train,
                 value = source.trainee,
-                restTime = "${remaining(source.completeTime - now)}后完成",
+                restTime = context.getString(R.string.widget_complete_after, remaining(source.completeTime - now)),
                 state = WidgetInfoState.NORMAL,
             )
             else -> error(WidgetInfoType.TRAINING, R.string.train)
@@ -143,7 +143,7 @@ class WidgetInfoMapper(
     }
 
     private fun mapMeeting(now: Long): WidgetInfoItem {
-        val source = cache.meetCache.get()
+        val source = cache.meetCache
         if (source.isnull) return unavailable(WidgetInfoType.MEETING, R.string.meeting)
         return when {
             source.stats == 0 -> item(
@@ -187,7 +187,7 @@ class WidgetInfoMapper(
             !enabled -> item(
                 WidgetInfoType.ATTENDANCE,
                 R.string.auto_attendance,
-                value = context.getString(R.string.widget_attendance_disabled),
+                value = context.getString(R.string.status_disabled),
                 restTime = null,
                 state = WidgetInfoState.DISABLED,
             )
@@ -201,7 +201,7 @@ class WidgetInfoMapper(
             failedToday -> item(
                 WidgetInfoType.ATTENDANCE,
                 R.string.auto_attendance,
-                value = context.getString(R.string.widget_attendance_failed),
+                value = context.getString(R.string.attendance_failed),
                 restTime = null,
                 state = WidgetInfoState.ERROR,
             )
@@ -218,7 +218,7 @@ class WidgetInfoMapper(
     private fun unavailable(type: WidgetInfoType, titleRes: Int) = item(
         type = type,
         titleRes = titleRes,
-        value = context.getString(R.string.widget_no_data),
+        value = context.getString(R.string.status_no_data),
         restTime = null,
         state = WidgetInfoState.UNAVAILABLE,
     )
@@ -245,7 +245,7 @@ class WidgetInfoMapper(
         state = state,
     )
 
-    private fun completed() = context.getString(R.string.widget_completed)
+    private fun completed() = context.getString(R.string.status_completed)
 
     private fun remaining(seconds: Long): String =
         TimeUtils.getRemainTimeMinStr(seconds.coerceAtLeast(0L))

@@ -4,4 +4,10 @@
     <dimen name="card_vertical_spacing">12dp</dimen>
     <dimen name="empty_illustration_size">80dp</dimen>
     <dimen name="empty_content_padding">32dp</dimen>
+    <dimen name="card_corner_radius">24dp</dimen>
+    <dimen name="preference_detail_height">64dp</dimen>
+    <dimen name="home_heading_icon_size">16dp</dimen>
+    <dimen name="preference_value_text_size">15sp</dimen>
+    <dimen name="home_page_spacing">14dp</dimen>
+    <dimen name="endfield_grid_item_margin">3dp</dimen>
 </resources>

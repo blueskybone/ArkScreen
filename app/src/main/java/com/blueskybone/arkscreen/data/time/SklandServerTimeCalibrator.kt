@@ -1,8 +1,8 @@
 package com.blueskybone.arkscreen.data.time
 
+import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.data.local.pref.InnerPrefManager
 import com.blueskybone.arkscreen.data.network.ApiService
-import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.domain.service.ServerTimeCalibrator
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.time.ZonedDateTime

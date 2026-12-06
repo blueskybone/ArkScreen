@@ -1,18 +1,31 @@
 package com.blueskybone.arkscreen.di
 
-import com.blueskybone.arkscreen.ui.account.AccountModel
-import com.blueskybone.arkscreen.ui.character.CharModel
-import com.blueskybone.arkscreen.ui.gacha.GachaModel
-import com.blueskybone.arkscreen.ui.main.MainModel
-import com.blueskybone.arkscreen.ui.realtime.RealTimeModel
-import com.blueskybone.arkscreen.ui.recruit.RecruitModel
+import com.blueskybone.arkscreen.ui.account.AccountViewModel
+import com.blueskybone.arkscreen.ui.character.CharViewModel
+import com.blueskybone.arkscreen.ui.character.EndfieldCharViewModel
+import com.blueskybone.arkscreen.ui.gacha.EndfieldGachaViewModel
+import com.blueskybone.arkscreen.ui.gacha.GachaViewModel
+import com.blueskybone.arkscreen.ui.main.MainViewModel
+import com.blueskybone.arkscreen.ui.realtime.EndfieldRealtimeViewModel
+import com.blueskybone.arkscreen.ui.realtime.RealTimeViewModel
+import com.blueskybone.arkscreen.ui.recruit.RecruitViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    viewModel { AccountModel(get(), get(), get()) }
+    factory<com.blueskybone.arkscreen.ui.common.UiStrings> {
+        val context = androidContext()
+        object : com.blueskybone.arkscreen.ui.common.UiStrings {
+            override fun get(id: Int, vararg args: Any): String = context.getString(id, *args)
+        }
+    }
+    viewModel { com.blueskybone.arkscreen.ui.widget.WidgetEditorViewModel(get(), get(), get(), get(), get()) }
+    viewModel { EndfieldGachaViewModel(accounts = get(), repository = get(), texts = get()) }
+    viewModel { AccountViewModel(get(), get(), get(), get()) }
     viewModel {
-        MainModel(
+        MainViewModel(
+            texts = get(),
             repoAcc = get(),
             homeContentRepository = get(),
             remoteConfigRepository = get(),
@@ -26,23 +39,29 @@ val viewModelModule = module {
         )
     }
     viewModel {
-        GachaModel(
+        GachaViewModel(
+            texts = get(),
             repo = get(),
             repoAcc = get(),
             syncRecordsUseCase = get(),
             syncAccountGcUseCase = get(),
             backupCodec = get(),
+            importDecoder = get(),
+            importResolver = get(),
         )
     }
     viewModel {
-        RecruitModel(
+        RecruitViewModel(
+            texts = get(),
             repo = get(),
             databaseProvider = get(),
             calcResultUseCase = get(),
+            settings = get(),
         )
     }
     viewModel {
-        RealTimeModel(
+        RealTimeViewModel(
+            texts = get(),
             getRealTimeUseCase = get(),
             repo = get(),
             widgetUpdates = get(),
@@ -51,7 +70,8 @@ val viewModelModule = module {
         )
     }
     viewModel {
-        CharModel(
+        CharViewModel(
+            texts = get(),
             repo = get(),
             repoAcc = get(),
             getCharAssetsUseCase = get(),
@@ -62,4 +82,6 @@ val viewModelModule = module {
             textTranslator = get(),
         )
     }
+    viewModel { EndfieldCharViewModel(accounts = get(), skland = get(), settings = get(), texts = get(), resources = get()) }
+    viewModel { EndfieldRealtimeViewModel(accounts = get(), skland = get(), texts = get()) }
 }

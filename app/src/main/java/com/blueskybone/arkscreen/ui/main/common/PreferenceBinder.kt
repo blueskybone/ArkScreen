@@ -4,6 +4,10 @@ import android.content.Context
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.widget.ListPopupWindow
+import androidx.core.content.ContextCompat
+import androidx.core.view.doOnDetach
+import androidx.core.widget.TextViewCompat
 import com.blueskybone.arkscreen.R
 import com.blueskybone.arkscreen.data.local.pref.preference.Preference
 import com.blueskybone.arkscreen.databinding.PreferenceBinding
@@ -13,6 +17,7 @@ import com.blueskybone.arkscreen.databinding.PreferenceSwitchBinding
 import com.blueskybone.arkscreen.databinding.PreferenceValueBinding
 import com.blueskybone.arkscreen.ui.common.bindinginfo.ListInfo
 import com.blueskybone.arkscreen.ui.common.bindinginfo.TextInfo
+import com.blueskybone.arkscreen.ui.common.showChoicePopup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 
@@ -23,9 +28,11 @@ object PreferenceBinder {
         binding: PreferenceSwitchBinding,
         icon: Int?,
         text: Int,
-        pref: Preference<Boolean>
+        pref: Preference<Boolean>,
+        onCall: (() -> Unit)? = null,
+        offCall: (() -> Unit)? = null,
     ) {
-        binding.setUp(icon, text, pref)
+        binding.setUp(icon, text, pref, onCall, offCall)
     }
 
     fun bindSubValue(
@@ -119,8 +126,8 @@ object PreferenceBinder {
         val entryValues: Array<String>,
         val checkedIndex: Int
     ) {
-        fun displayText(): String {
-            if (entries.isEmpty()) return "未知"
+        fun displayText(context: android.content.Context): String {
+            if (entries.isEmpty()) return context.getString(com.blueskybone.arkscreen.R.string.unknown_label)
             return entries.getOrElse(checkedIndex) { entries.first() }
         }
 
@@ -185,7 +192,9 @@ object PreferenceBinder {
     private fun PreferenceSwitchBinding.setUp(
         icon: Int?,
         text: Int,
-        pref: Preference<Boolean>
+        pref: Preference<Boolean>,
+        onCall: (() -> Unit)?,
+        offCall: (() -> Unit)?,
     ) {
         Icon.bindIcon(icon)
         Title.setText(text)
@@ -194,6 +203,7 @@ object PreferenceBinder {
         Switch.isChecked = pref.get()
         Switch.setOnCheckedChangeListener { _, isChecked ->
             pref.set(isChecked)
+            if (isChecked) onCall?.invoke() else offCall?.invoke()
         }
     }
 
@@ -213,7 +223,7 @@ object PreferenceBinder {
         titleView.setText(titleRes)
 
         var state = buildChoiceState(context, listInfo, pref.get())
-        valueView.text = state.displayText()
+        valueView.text = state.displayText(valueView.context)
 
         root.setOnClickListener {
             showSingleChoiceDialog(context, listInfo.title, state) { which ->
@@ -266,7 +276,7 @@ object PreferenceBinder {
         iconView?.bindIcon(icon)
 
         var state = buildChoiceState(context, listInfo, pref.get())
-        valueView.text = state.displayText()
+        valueView.text = state.displayText(valueView.context)
 
         root.setOnClickListener {
             showSingleChoiceDialog(context, listInfo.title, state) { which ->
@@ -319,16 +329,23 @@ object PreferenceBinder {
         Icon.bindIcon(icon)
         Title.setText(listInfo.title)
 
-        bindListPreference(
-            context = context,
-            iconView = null,
-            valueView = Value,
-            root = root,
-            icon = null,
-            listInfo = listInfo,
-            pref = pref,
-            onClick = onClick
-        )
+        val entries = listInfo.getEntries(context)
+        val values = listInfo.getEntryValues()
+        fun selectedIndex() = values.indexOf(pref.get()).takeIf { it >= 0 } ?: values.indexOf(listInfo.defaultValue)
+        Value.text = entries.getOrNull(selectedIndex())
+        Value.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_function_select, 0)
+        TextViewCompat.setCompoundDrawableTintList(Value, ContextCompat.getColorStateList(context, R.color.app_text_secondary))
+        Value.compoundDrawablePadding = (4 * context.resources.displayMetrics.density).toInt()
+        var popup: ListPopupWindow? = null
+        root.doOnDetach { popup?.dismiss() }
+        root.setOnClickListener {
+            popup?.dismiss()
+            popup = showChoicePopup(Value, entries.toList(), selectedIndex()) { position ->
+                pref.set(values[position])
+                Value.text = entries[position]
+                onClick?.invoke()
+            }
+        }
     }
 
     private fun PreferenceSubSwitchBinding.setUp(

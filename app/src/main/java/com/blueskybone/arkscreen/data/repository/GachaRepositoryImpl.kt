@@ -1,5 +1,6 @@
 package com.blueskybone.arkscreen.data.repository
 
+import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.data.local.room.AccountGc
 import com.blueskybone.arkscreen.data.local.room.Gacha
 import com.blueskybone.arkscreen.data.local.room.dao.GachaDao
@@ -9,9 +10,9 @@ import com.blueskybone.arkscreen.data.network.model.GachaResponse
 import com.blueskybone.arkscreen.data.network.safeApiCall
 import com.blueskybone.arkscreen.data.repository.mapper.AccountMapper
 import com.blueskybone.arkscreen.data.repository.mapper.GachaMapper
-import com.blueskybone.arkscreen.data.common.repositoryResultOf
 import com.blueskybone.arkscreen.domain.model.account.Account
 import com.blueskybone.arkscreen.domain.model.gacha.Record
+import com.blueskybone.arkscreen.domain.repository.GachaImportResult
 import com.blueskybone.arkscreen.domain.repository.GachaRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -85,15 +86,13 @@ class GachaRepositoryImpl(
     override suspend fun importRecords(
         account: DomainAccGc,
         records: List<Record>
-    ): Result<Unit> = repositoryResultOf {
-        withContext(Dispatchers.IO) {
+    ): Result<GachaImportResult> = repositoryResultOf {
+        withContext(dispatcher) {
             val importGachas = records.map { record ->
                 GachaMapper.toEntity(account.uid, record)
             }
-            val localGachas = gachaDao.getByUid(account.uid)
-            val combine = (importGachas + localGachas).distinctBy { Pair(it.ts, it.pos) }
-            gachaDao.deleteByUid(account.uid)
-            gachaDao.insert(combine)
+            val inserted = gachaDao.importIgnoringConflicts(importGachas)
+            GachaImportResult(total = importGachas.size, inserted = inserted)
         }
     }
 
