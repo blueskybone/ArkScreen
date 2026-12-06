@@ -33,6 +33,11 @@
 -keepattributes RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations,AnnotationDefault
 -keepattributes RuntimeVisibleParameterAnnotations,RuntimeInvisibleParameterAnnotations,MethodParameters
 
+# Jackson's reified readValue captures its target type in an anonymous subclass.
+# Full-mode R8 must retain both ends of this generic superclass relationship.
+-keep,allowoptimization,allowobfuscation class com.fasterxml.jackson.core.type.TypeReference { *; }
+-keep,allowoptimization,allowobfuscation class * extends com.fasterxml.jackson.core.type.TypeReference
+
 # Retrofit 2.9.0's bundled rules predate the R8 full-mode rules for suspend
 # services. Retrofit reads Continuation<Response<T>> from generic signatures.
 -keep,allowoptimization,allowshrinking,allowobfuscation class kotlin.coroutines.Continuation

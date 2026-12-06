@@ -30,10 +30,9 @@ android {
 
     buildTypes {
         release {
-            // 网络 DTO 依赖 Jackson 反射反序列化。在所有远端响应模型的保留规则验证完成前，
-            // Release 构建必须关闭代码和资源压缩，避免类名或字段被裁剪后线上解析失败。
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // Reflection-based JSON models and the JNI entry point are kept in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
