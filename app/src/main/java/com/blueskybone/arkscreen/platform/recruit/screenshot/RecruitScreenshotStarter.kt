@@ -39,7 +39,7 @@ class RecruitScreenshotStarter(
             return
         }
 
-        taskFlowStore.set(
+        val accepted = taskFlowStore.offer(
             RecruitScreenshotTaskFlow(
                 source = source,
                 autoSession = autoSession,
@@ -48,6 +48,11 @@ class RecruitScreenshotStarter(
                 captureDelayMillis = captureDelayMillis(source),
             )
         )
+        if (!accepted) {
+            autoSession?.active = false
+            onComplete?.invoke(false)
+            return
+        }
         if (!screenshotSession.hasPermission()) {
             Timber.tag("RecruitCapture").i("Request MediaProjection permission")
             context.startActivity(

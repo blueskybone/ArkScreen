@@ -15,7 +15,7 @@ class RecruitScreenshotTaskFlow(
 ) : ScreenshotTaskFlow {
 
     override val keepCaptureSessionAlive: Boolean
-        get() = true
+        get() = source == ScreenshotStartSource.FloatingBall
 
     override suspend fun onScreenshot(bitmap: Bitmap) {
         val success = recruitScreenshotFlow.run(

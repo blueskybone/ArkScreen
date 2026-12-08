@@ -19,6 +19,9 @@ class RecruitTagRecognizer(
                     .map { it.trim() }
                     .filter { it.isNotBlank() }
                     .distinct()
+                if (data.tags.size != tags.size) {
+                    Timber.tag("RecruitOCR").w("Duplicate OCR matches: %s", data.tags)
+                }
                 Timber.tag("RecruitOCR").i(
                     "Recognition result: bitmap=%dx%d status=%s message=%s tagCount=%d",
                     bitmap.width,

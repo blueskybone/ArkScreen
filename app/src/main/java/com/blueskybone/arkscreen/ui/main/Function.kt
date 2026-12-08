@@ -68,6 +68,17 @@ class Function : Fragment() {
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) Toaster.show(getString(R.string.recovery_notifications_permission))
     }
+    private val debugFolderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            try {
+                requireContext().contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                prefManager.recruitDebugFolder.set(uri.toString())
+            } catch (error: SecurityException) {
+                Toaster.show(getString(R.string.recruit_debug_folder_error))
+            }
+        }
+        _binding?.RecruitDebug?.Switch?.isChecked = prefManager.recruitDebugFolder.get().isNotEmpty()
+    }
     private val model: MainViewModel by activityViewModel()
 
     private val binding get() = _binding!!
@@ -113,6 +124,25 @@ class Function : Fragment() {
             offCall = autoModeChanged,
         )
         binding.RecruitAutoMode.root.setOnClickListener { binding.RecruitAutoMode.Switch.toggle() }
+
+        binding.RecruitDebug.apply {
+            Title.setText(R.string.recruit_debug_title)
+            Icon.setImageResource(R.drawable.ic_tags)
+            Switch.isChecked = prefManager.recruitDebugFolder.get().isNotEmpty()
+            root.setOnClickListener { Switch.performClick() }
+            Switch.setOnClickListener {
+                if (Switch.isChecked) {
+                    Switch.isChecked = false
+                    debugFolderPicker.launch(null)
+                } else {
+                    val oldFolder = android.net.Uri.parse(prefManager.recruitDebugFolder.get())
+                    prefManager.recruitDebugFolder.set("")
+                    try {
+                        requireContext().contentResolver.releasePersistableUriPermission(oldFolder, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                    } catch (_: SecurityException) { /* The provider already revoked access. */ }
+                }
+            }
+        }
 
         binding.RecruitMode.Icon.setImageResource(R.drawable.ic_function_result)
         binding.RecruitMode.Title.setText(R.string.recruit_show_mode)

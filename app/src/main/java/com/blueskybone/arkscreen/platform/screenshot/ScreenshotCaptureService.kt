@@ -22,21 +22,21 @@ class ScreenshotCaptureService : Service() {
     private val serviceScope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    override fun onCreate() {
-        super.onCreate()
-
-        startForeground(
-            NOTIFICATION_ID,
-            notificationFactory.createNotification()
-        )
-        Timber.tag(LOG_TAG).i("Screenshot service started")
-    }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             Timber.tag(LOG_TAG).i("Screenshot session stopped from notification")
             taskFlowStore.clear()
             stopSelfSafely()
+            return START_NOT_STICKY
+        }
+        try {
+            startForeground(NOTIFICATION_ID, notificationFactory.createNotification())
+        } catch (error: SecurityException) {
+            Timber.tag(LOG_TAG).w(error, "Projection authorization expired")
+            screenshotCapturer.close()
+            val pending = taskFlowStore.consume()
+            serviceScope.launch { pending?.onFailure(ScreenshotError.PermissionMissing) }
+            stopSelf(startId)
             return START_NOT_STICKY
         }
         serviceScope.launch {
@@ -60,7 +60,7 @@ class ScreenshotCaptureService : Service() {
             }
 
             if (!flow.keepCaptureSessionAlive) {
-                stopSelfSafely()
+                stopSelf(startId)
             }
         }
 

@@ -41,7 +41,7 @@ val screenshotModule = module {
 }
 
 val recruitScreenshotModule = module {
-    single { ImageProcessor(context = androidContext(), textTranslator = get()) }
+    single { ImageProcessor(context = androidContext(), textTranslator = get(), settings = get()) }
     single { RecruitTagRecognizer(imageProcessor = get()) }
     single { FloatWindowController(application = androidContext() as android.app.Application) }
     single<RecruitResultSink> {

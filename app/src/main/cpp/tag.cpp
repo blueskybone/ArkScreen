@@ -221,7 +221,7 @@ namespace arkscreen {
             if (fread(pixels.data(), 1, pixelCount, fp) != pixelCount) throw std::runtime_error("Template read failed");
             ResizeLiner(img_tag, img_resize, Size(cols, rows));
             uchar *stdData_temp = pixels.data();
-            size_t val = DifferImage(stdData_temp, img_resize.data_start, pixelCount);
+            size_t val = DifferImage(stdData_temp, img_resize.data_start, cols, rows);
 
             if (val < min) {
                 min = val;

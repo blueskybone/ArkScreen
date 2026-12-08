@@ -9,10 +9,13 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import timber.log.Timber
 class ScreenshotPermissionActivity : AppCompatActivity() {
 
+    private val taskFlowStore: ScreenshotTaskFlowStore by inject()
     private val screenshotSession: ScreenshotSession by inject()
 
     private val mediaProjectionManager: MediaProjectionManager by lazy {
@@ -41,12 +44,15 @@ class ScreenshotPermissionActivity : AppCompatActivity() {
 
             Timber.tag("RecruitCapture").w("MediaProjection permission denied or cancelled")
 
+            val pending = taskFlowStore.consume()
+            lifecycleScope.launch { pending?.onFailure(ScreenshotError.PermissionDenied) }
             finish()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        if (savedInstanceState != null) return
         screenCaptureLauncher.launch(
             mediaProjectionManager.createScreenCaptureIntent()
         )

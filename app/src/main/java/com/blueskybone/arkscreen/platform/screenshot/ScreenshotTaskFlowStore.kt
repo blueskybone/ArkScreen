@@ -4,8 +4,10 @@ class ScreenshotTaskFlowStore {
 
     private var pendingFlow: ScreenshotTaskFlow? = null
 
-    fun set(flow: ScreenshotTaskFlow) {
+    fun offer(flow: ScreenshotTaskFlow): Boolean {
+        if (pendingFlow != null) return false
         pendingFlow = flow
+        return true
     }
 
     fun consume(): ScreenshotTaskFlow? {

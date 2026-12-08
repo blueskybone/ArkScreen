@@ -39,11 +39,7 @@ class MediaProjectionScreenshotCapturer(
     private var captureHeight = 0
     private var captureDensityDpi = 0
 
-    private val projectionCallback = object : MediaProjection.Callback() {
-        override fun onStop() {
-            releaseSession(stopProjection = false)
-        }
-    }
+    private var projectionCallback: MediaProjection.Callback? = null
 
     override suspend fun captureOnce(delayMillis: Long): ScreenshotResult = captureMutex.withLock {
         withContext(Dispatchers.Default) {
@@ -52,7 +48,7 @@ class MediaProjectionScreenshotCapturer(
                     MIN_CAPTURE_DELAY_MS,
                     MAX_CAPTURE_DELAY_MS,
                 )
-                val reader = getOrCreateSession()
+                getOrCreateSession()
                     ?: return@withContext ScreenshotResult.Failure(
                         ScreenshotError.PermissionMissing
                     )
@@ -61,7 +57,7 @@ class MediaProjectionScreenshotCapturer(
                 // 来源配置的延迟同时承担画面恢复和 ImageReader 等待首帧的职责。
                 delay(safeDelayMillis)
 
-                val image = reader.acquireLatestImage()
+                val image = awaitCurrentFrame()
                     ?: return@withContext ScreenshotResult.Failure(
                         ScreenshotError.CaptureFailed
                     )
@@ -89,7 +85,7 @@ class MediaProjectionScreenshotCapturer(
                         0,
                         imageWidth,
                         imageHeight
-                    ).also { rawBitmap.recycle() }
+                    ).also { if (it !== rawBitmap) rawBitmap.recycle() }
                 }
 
                 Timber.tag(LOG_TAG).i(
@@ -111,6 +107,20 @@ class MediaProjectionScreenshotCapturer(
                 ScreenshotResult.Failure(ScreenshotError.SystemError(e))
             }
         }
+    }
+
+    private suspend fun awaitCurrentFrame(): android.media.Image? {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 1_500L
+        do {
+            synchronized(resourceLock) {
+                if (mediaProjection == null) return null
+                // The game may rotate while the capture permission UI is closing.
+                getOrCreateSession()?.acquireLatestImage()?.let { return it }
+            }
+            delay(50)
+        } while (android.os.SystemClock.elapsedRealtime() < deadline)
+        Timber.tag(LOG_TAG).w("Timed out waiting for a screen capture frame")
+        return null
     }
 
     override fun close() {
@@ -145,8 +155,16 @@ class MediaProjectionScreenshotCapturer(
 
             val projection = mediaProjectionManager.getMediaProjection(resultCode, data)
                 ?: return null
+            val callback = object : MediaProjection.Callback() {
+                override fun onStop() {
+                    synchronized(resourceLock) {
+                        if (mediaProjection === projection) releaseSession(stopProjection = false)
+                    }
+                }
+            }
+            projectionCallback = callback
             projection.registerCallback(
-                projectionCallback,
+                callback,
                 Handler(Looper.getMainLooper())
             )
             mediaProjection = projection
@@ -226,14 +244,17 @@ class MediaProjectionScreenshotCapturer(
 
     private fun releaseSession(stopProjection: Boolean) {
         val projection: MediaProjection?
+        val callback: MediaProjection.Callback?
         synchronized(resourceLock) {
             projection = mediaProjection
+            callback = projectionCallback
+            projectionCallback = null
             mediaProjection = null
             releaseCaptureTargetsLocked()
             screenshotSession.clear()
         }
 
-        projection?.unregisterCallback(projectionCallback)
+        if (callback != null) projection?.unregisterCallback(callback)
         if (stopProjection) projection?.stop()
         Timber.tag(LOG_TAG).i("MediaProjection session released: requested=%s", stopProjection)
     }

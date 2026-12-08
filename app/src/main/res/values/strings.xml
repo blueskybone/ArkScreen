@@ -663,4 +663,6 @@
     <string name="ef_property_cryst">寒冷</string>
     <string name="ef_property_natural">自然</string>
     <string name="ef_property_physical">物理</string>
+    <string name="recruit_debug_title">公招调试：保存截图和识别区域</string>
+    <string name="recruit_debug_folder_error">无法写入所选目录，请选择其他目录</string>
 </resources>

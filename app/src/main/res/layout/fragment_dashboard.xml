@@ -84,6 +84,9 @@
                         android:layout_marginEnd="20dp"
                         android:background="@color/app_divider" />
                     <include
+                        android:id="@+id/RecruitDebug"
+                        layout="@layout/preference_switch" />
+                    <include
                         android:id="@+id/ScreenShotDelay"
                         layout="@layout/preference_value" />
                     <View

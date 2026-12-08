@@ -19,6 +19,7 @@ import timber.log.Timber
 class ImageProcessor(
     private val context: Context,
     private val textTranslator: TextTranslator,
+    private val settings: com.blueskybone.arkscreen.data.local.pref.SettingPrefManager,
 ) {
 
     companion object {
@@ -53,7 +54,15 @@ class ImageProcessor(
             .absolutePath
 
         val rawOutput = try {
-            getTagText(roiBitmap, stdTagFilepath, scale)
+            val folder = settings.recruitDebugFolder.get()
+            var output = "JNI recognition interrupted"
+            try {
+                getTagText(roiBitmap, stdTagFilepath, scale).also { output = it }
+            } finally {
+                if (folder.isNotEmpty()) {
+                    saveDebugFrames(context, folder, bitmap, roiBitmap, "roi=$roi scale=$scale result=$output")
+                }
+            }
         } finally {
             roiBitmap.recycle()
         }

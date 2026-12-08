@@ -24,7 +24,11 @@ class FloatRecruitTileService : TileService() {
 
     private fun collapsePanel() {
         val dialog = Dialog(this)
-        showDialog(dialog)
-        dialog.dismiss()
+        try {
+            showDialog(dialog)
+            dialog.dismiss()
+        } catch (error: android.view.WindowManager.BadTokenException) {
+            timber.log.Timber.w(error, "System rejected tile panel dialog")
+        }
     }
 }

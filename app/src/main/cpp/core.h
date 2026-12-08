@@ -225,7 +225,7 @@ namespace arkscreen {
 
     uchar Bin(size_t color, size_t thresh, threshType type);
 
-    size_t DifferImage(uchar *data_ptr1, uchar *data_ptr2, size_t size);
+    size_t DifferImage(const uchar *reference, const uchar *sample, size_t width, size_t height);
 
     void Threshold(Bitmap8 &src, Bitmap8 &dst,
                    size_t thresh, threshType type);

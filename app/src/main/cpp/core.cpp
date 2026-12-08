@@ -77,15 +77,37 @@ namespace arkscreen {
             }
         }
     }
-    size_t DifferImage(uchar *data_ptr1, uchar *data_ptr2, size_t size) {
-        size_t cnt = 0;
-        for (int i = 0; i < size; i++) {
-            if (!(*data_ptr1) && (*data_ptr2))
-                cnt++;
-            data_ptr1++;
-            data_ptr2++;
+    size_t DifferImage(const uchar *reference, const uchar *sample, size_t width, size_t height) {
+        // Align the white lettering inside the detected button before comparing strokes.
+        auto center = [&](const uchar *image) {
+            size_t count = 0, sumX = 0, sumY = 0;
+            for (size_t y = 0; y < height; ++y) {
+                for (size_t x = 0; x < width; ++x) {
+                    if (image[y * width + x]) {
+                        ++count;
+                        sumX += x;
+                        sumY += y;
+                    }
+                }
+            }
+            return std::make_pair(double(sumX) / std::max(size_t(1), count),
+                                  double(sumY) / std::max(size_t(1), count));
+        };
+        const auto expected = center(reference), actual = center(sample);
+        const long dx = std::max(-5L, std::min(5L, std::lround(actual.first - expected.first)));
+        const long dy = std::max(-3L, std::min(3L, std::lround(actual.second - expected.second)));
+        size_t direct = 0, aligned = 0;
+        for (size_t y = 0; y < height; ++y) {
+            for (size_t x = 0; x < width; ++x) {
+                const size_t index = y * width + x;
+                const long sx = static_cast<long>(x) + dx, sy = static_cast<long>(y) + dy;
+                const uchar shifted = sx >= 0 && sy >= 0 && size_t(sx) < width && size_t(sy) < height
+                        ? sample[size_t(sy) * width + size_t(sx)] : 0;
+                direct += reference[index] != sample[index];
+                aligned += reference[index] != shifted;
+            }
         }
-        return cnt;
+        return std::min(direct, aligned);
     }
 
     void

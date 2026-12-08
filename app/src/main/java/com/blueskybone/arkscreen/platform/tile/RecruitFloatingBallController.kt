@@ -88,6 +88,7 @@ class RecruitFloatingBallController(
             repeatCount = android.animation.ValueAnimator.INFINITE
             start()
         }
+        ballRoot?.alpha = 0f
         val timeout = Runnable {
             if (request == generation && busy) {
                 autoSession?.active = false
@@ -95,6 +96,7 @@ class RecruitFloatingBallController(
                 ScreenshotCaptureService.stop(application)
                 busy = false
                 generation++
+                ballRoot?.alpha = 1f
                 pulse?.cancel()
                 icon.alpha = 1f
                 icon.setImageResource(R.drawable.ic_ball_error)
@@ -105,6 +107,7 @@ class RecruitFloatingBallController(
                 if (request != generation || !busy) return@post
                 handler.removeCallbacks(timeout)
                 busy = false
+                ballRoot?.alpha = 1f
                 pulse?.cancel()
                 icon.alpha = 1f
                 if (session?.active == false) {
@@ -158,12 +161,10 @@ class RecruitFloatingBallController(
         EasyWindow.with(application)
             .setContentView(root)
             .setDraggable(InitialLayoutAwareDraggable())
-            .setOnClickListener(
-                android.R.id.icon,
-                EasyWindow.OnClickListener { _: EasyWindow<*>?, icon: ImageView? ->
-                    icon?.let(::onBallClick)
-                } as EasyWindow.OnClickListener<ImageView?>
-            )
+            .setGravity(android.view.Gravity.TOP or android.view.Gravity.START)
+            .setOnClickListener(EasyWindow.OnClickListener<android.view.View> { _, _ ->
+                ballIcon?.let(::onBallClick)
+            })
             .show()
 
         isShowing = true
