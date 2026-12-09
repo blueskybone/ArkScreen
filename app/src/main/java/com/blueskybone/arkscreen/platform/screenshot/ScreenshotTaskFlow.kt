@@ -7,6 +7,7 @@ interface ScreenshotTaskFlow {
     val keepCaptureSessionAlive: Boolean get() = false
     val captureDelayMillis: Long get() = 1_000L
 
+    fun recordStep(text: String) {}
     suspend fun onScreenshot(bitmap: Bitmap)
     suspend fun onFailure(error: ScreenshotError) {}
 }

@@ -28,6 +28,7 @@ class ScreenshotPermissionActivity : AppCompatActivity() {
 
             if (result.resultCode == Activity.RESULT_OK && data != null) {
                 Timber.tag("RecruitCapture").i("MediaProjection permission granted")
+                taskFlowStore.recordStep("已获得录屏授权")
                 screenshotSession.save(
                     resultCode = result.resultCode,
                     data = data

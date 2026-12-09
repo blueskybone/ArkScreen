@@ -1,5 +1,6 @@
 package com.blueskybone.arkscreen.ui.main
 
+import com.blueskybone.arkscreen.platform.recruit.ocr.RecruitTrace
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -68,17 +69,6 @@ class Function : Fragment() {
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) Toaster.show(getString(R.string.recovery_notifications_permission))
     }
-    private val debugFolderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            try {
-                requireContext().contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                prefManager.recruitDebugFolder.set(uri.toString())
-            } catch (error: SecurityException) {
-                Toaster.show(getString(R.string.recruit_debug_folder_error))
-            }
-        }
-        _binding?.RecruitDebug?.Switch?.isChecked = prefManager.recruitDebugFolder.get().isNotEmpty()
-    }
     private val model: MainViewModel by activityViewModel()
 
     private val binding get() = _binding!!
@@ -127,21 +117,20 @@ class Function : Fragment() {
 
         binding.RecruitDebug.apply {
             Title.setText(R.string.recruit_debug_title)
-            Icon.setImageResource(R.drawable.ic_tags)
-            Switch.isChecked = prefManager.recruitDebugFolder.get().isNotEmpty()
+            Value.setText(R.string.recruit_debug_subtitle)
+            Switch.isChecked = prefManager.recruitDebugEnabled.get()
+            binding.RecruitLog.root.visibility = if (Switch.isChecked) View.VISIBLE else View.GONE
             root.setOnClickListener { Switch.performClick() }
-            Switch.setOnClickListener {
-                if (Switch.isChecked) {
-                    Switch.isChecked = false
-                    debugFolderPicker.launch(null)
-                } else {
-                    val oldFolder = android.net.Uri.parse(prefManager.recruitDebugFolder.get())
-                    prefManager.recruitDebugFolder.set("")
-                    try {
-                        requireContext().contentResolver.releasePersistableUriPermission(oldFolder, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                    } catch (_: SecurityException) { /* The provider already revoked access. */ }
-                }
+            Switch.setOnCheckedChangeListener { _, enabled ->
+                prefManager.recruitDebugEnabled.set(enabled)
+                if (!enabled) RecruitTrace.stopRecording()
+                binding.RecruitLog.root.visibility = if (enabled) View.VISIBLE else View.GONE
             }
+        }
+        binding.RecruitLog.Title.setText(R.string.recruit_log)
+        binding.RecruitLog.Value.text = "›"
+        binding.RecruitLog.root.setOnClickListener {
+            startActivity(Intent(requireContext(), com.blueskybone.arkscreen.ui.recruit.RecruitLogActivity::class.java))
         }
 
         binding.RecruitMode.Icon.setImageResource(R.drawable.ic_function_result)

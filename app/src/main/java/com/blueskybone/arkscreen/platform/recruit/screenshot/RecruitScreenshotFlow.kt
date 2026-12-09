@@ -1,5 +1,6 @@
 package com.blueskybone.arkscreen.platform.recruit.screenshot
 
+import com.blueskybone.arkscreen.platform.recruit.ocr.RecruitTrace
 import android.graphics.Bitmap
 import android.os.SystemClock
 import com.blueskybone.arkscreen.R
@@ -24,6 +25,8 @@ class RecruitScreenshotFlow(
         autoSession: AutoRecruitSession? = null,
     ): Boolean {
         if (autoSession?.active == false) return false
+        val trace = kotlin.coroutines.coroutineContext[RecruitTrace]
+        trace?.step("开始识别标签")
         val startedAt = SystemClock.elapsedRealtime()
         Timber.tag("RecruitFlow").i(
             "Recognition started: source=%s bitmap=%dx%d",
@@ -32,12 +35,14 @@ class RecruitScreenshotFlow(
             bitmap.height,
         )
         val tags = tagRecognizer.recognize(bitmap).getOrElse { throwable ->
+            trace?.step("识别失败：${throwable.message}")
             Timber.tag("RecruitFlow").e(throwable, "Recognition stage failed")
             if (autoSession?.active != false) resultDisplayer.showError(R.string.recruit_recognition_failed)
             return false
         }
 
         if (autoSession?.active == false) return false
+        trace?.step("识别到 ${tags.size} 个标签：${tags.joinToString()}")
         if (tags.isEmpty()) {
             Timber.tag("RecruitFlow").w(
                 "Recognition completed without tags: source=%s durationMs=%d",
@@ -48,7 +53,11 @@ class RecruitScreenshotFlow(
             return false
         }
 
-        if (autoSession?.isDuplicate(tags) == true) return true
+        if (autoSession?.isDuplicate(tags) == true) {
+            trace?.step("标签重复，跳过计算")
+            return true
+        }
+        trace?.step("计算公招组合")
 
         Timber.tag("RecruitFlow").i("Calculate combinations: tagCount=%d", tags.size)
         Timber.tag("RecruitFlow").d("Calculate combinations: tags=%s", tags)
@@ -58,6 +67,7 @@ class RecruitScreenshotFlow(
         if (autoSession?.active == false) return false
         val results = calculation.getOrElse { throwable ->
             Timber.tag("RecruitFlow").e(throwable, "Recruit calculation failed: tags=%s", tags)
+            trace?.step("组合计算失败：${throwable.message}")
             resultDisplayer.showError(R.string.recruit_calculation_failed)
             return false
         }
@@ -74,6 +84,7 @@ class RecruitScreenshotFlow(
             results.map { result -> result.tags to result.operators.map { it.name } },
         )
 
+        trace?.step("计算完成，共 ${results.size} 个组合")
         autoSession?.remember(tags)
         resultDisplayer.showResult(
             tags = tags,

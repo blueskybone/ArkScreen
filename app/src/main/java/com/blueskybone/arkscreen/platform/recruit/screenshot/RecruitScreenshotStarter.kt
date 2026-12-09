@@ -1,5 +1,6 @@
 package com.blueskybone.arkscreen.platform.recruit.screenshot
 
+import com.blueskybone.arkscreen.platform.recruit.ocr.RecruitTrace
 import android.content.Context
 import android.provider.Settings
 import com.blueskybone.arkscreen.R
@@ -26,6 +27,9 @@ class RecruitScreenshotStarter(
         onComplete: ((Boolean) -> Unit)? = null,
         autoSession: AutoRecruitSession? = null,
     ) {
+        val trace = if (settings.recruitDebugEnabled.get()) {
+            RecruitTrace.begin(context.cacheDir, if (source == ScreenshotStartSource.QuickTile) "快捷磁贴" else "悬浮球")
+        } else null
         Timber.tag("RecruitCapture").i(
             "Recruit capture requested: source=%s sessionAvailable=%s",
             source,
@@ -33,6 +37,7 @@ class RecruitScreenshotStarter(
         )
         if (!Settings.canDrawOverlays(context)) {
             Timber.tag("RecruitCapture").w("Recruit capture rejected: overlay permission missing")
+            trace?.step("缺少悬浮窗权限")
             Toaster.show(context.getString(R.string.floating_permission_denied))
             autoSession?.active = false
             onComplete?.invoke(false)
@@ -41,6 +46,7 @@ class RecruitScreenshotStarter(
 
         val accepted = taskFlowStore.offer(
             RecruitScreenshotTaskFlow(
+                trace = trace,
                 source = source,
                 autoSession = autoSession,
                 onComplete = onComplete,
@@ -49,17 +55,20 @@ class RecruitScreenshotStarter(
             )
         )
         if (!accepted) {
+            trace?.step("已有截图请求等待处理")
             autoSession?.active = false
             onComplete?.invoke(false)
             return
         }
         if (!screenshotSession.hasPermission()) {
             Timber.tag("RecruitCapture").i("Request MediaProjection permission")
+            trace?.step("请求录屏授权")
             context.startActivity(
                 ScreenshotPermissionActivity.createIntent(context)
             )
         } else {
             Timber.tag("RecruitCapture").i("Reuse active MediaProjection session")
+            trace?.step("复用已授权的录屏会话")
             ScreenshotCaptureService.start(context)
         }
     }

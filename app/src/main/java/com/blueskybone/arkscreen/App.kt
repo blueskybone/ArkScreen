@@ -1,5 +1,6 @@
 package com.blueskybone.arkscreen
 
+import com.blueskybone.arkscreen.platform.recruit.ocr.RecruitTrace
 import android.app.Application
 import android.os.Build
 import android.util.Log
@@ -73,6 +74,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CoroutineScope(Dispatchers.IO).launch { RecruitTrace.cleanPreviousRuns(cacheDir) }
         Toaster.setGravity(
             Gravity.TOP or Gravity.CENTER_HORIZONTAL,
             0,

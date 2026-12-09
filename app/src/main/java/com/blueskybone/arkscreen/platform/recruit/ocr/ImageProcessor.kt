@@ -19,7 +19,6 @@ import timber.log.Timber
 class ImageProcessor(
     private val context: Context,
     private val textTranslator: TextTranslator,
-    private val settings: com.blueskybone.arkscreen.data.local.pref.SettingPrefManager,
 ) {
 
     companion object {
@@ -46,6 +45,8 @@ class ImageProcessor(
         val roi = getRoi(bitmap.width, bitmap.height)
         val roiBitmap = Bitmap.createBitmap(bitmap, roi.x, roi.y, roi.width, roi.height)
         val scale = getScale(bitmap.width)
+        val trace = kotlin.coroutines.coroutineContext[RecruitTrace]
+        trace?.picture("裁剪标签区域 (${roi.x}, ${roi.y})  ${roi.width} × ${roi.height}", roiBitmap)
         val stdTagFilepath = cacheAssetFile(context, "target_std.dat")
             .getOrElse { error ->
                 Timber.tag("RecruitOCR").e(error, "Failed to prepare OCR asset")
@@ -54,15 +55,7 @@ class ImageProcessor(
             .absolutePath
 
         val rawOutput = try {
-            val folder = settings.recruitDebugFolder.get()
-            var output = "JNI recognition interrupted"
-            try {
-                getTagText(roiBitmap, stdTagFilepath, scale).also { output = it }
-            } finally {
-                if (folder.isNotEmpty()) {
-                    saveDebugFrames(context, folder, bitmap, roiBitmap, "roi=$roi scale=$scale result=$output")
-                }
-            }
+            getTagText(roiBitmap, stdTagFilepath, scale).also { trace?.step("OCR 原始结果 $it") }
         } finally {
             roiBitmap.recycle()
         }

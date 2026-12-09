@@ -16,7 +16,10 @@ class ScreenshotTaskFlowStore {
         return flow
     }
 
+    fun recordStep(text: String) { pendingFlow?.recordStep(text) }
+
     fun clear() {
+        recordStep("截图已停止")
         pendingFlow = null
     }
 }

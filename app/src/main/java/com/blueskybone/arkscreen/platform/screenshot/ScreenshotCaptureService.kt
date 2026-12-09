@@ -47,6 +47,7 @@ class ScreenshotCaptureService : Service() {
                 return@launch
             }
 
+            flow.recordStep("等待截图，延迟 ${flow.captureDelayMillis} ms")
             when (val result = screenshotCapturer.captureOnce(flow.captureDelayMillis)) {
                 is ScreenshotResult.Success -> {
                     Timber.tag(LOG_TAG).i("Screenshot delivered to recognition flow")
