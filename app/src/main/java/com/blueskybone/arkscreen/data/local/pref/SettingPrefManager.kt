@@ -17,7 +17,6 @@ class SettingPrefManager() {
         floatingBallSize = preferenceStore.getInt("floating_ball_size", 56)
         floatingBallColor = preferenceStore.getString("floating_ball_color", "")
         floatingBallBlue = preferenceStore.getBoolean("floating_ball_blue", true)
-        recruitDebugEnabled = preferenceStore.getBoolean("recruit_debug_enabled", false)
         recruitAutoMode = preferenceStore.getBoolean("recruit_auto_mode", false)
         recruitMode = preferenceStore.getString(RecruitModeSetting.key, RecruitModeSetting.defaultValue)
         floatWindowAppearance =
@@ -70,7 +69,6 @@ class SettingPrefManager() {
     lateinit var floatingBallColor: Preference<String>
     lateinit var floatingBallBlue: Preference<Boolean>
     lateinit var recruitMode: Preference<String>        //快速公招模式
-    lateinit var recruitDebugEnabled: Preference<Boolean>
     lateinit var recruitAutoMode: Preference<Boolean>
     lateinit var floatWindowAppearance: Preference<String>  //快速公招结果显示风格
     lateinit var screenShotDelay: Preference<String>       //快速公招截图延迟选项

@@ -88,7 +88,6 @@ class RecruitFloatingBallController(
             repeatCount = android.animation.ValueAnimator.INFINITE
             start()
         }
-        ballRoot?.alpha = 0f
         val timeout = Runnable {
             if (request == generation && busy) {
                 autoSession?.active = false
@@ -96,7 +95,6 @@ class RecruitFloatingBallController(
                 ScreenshotCaptureService.stop(application)
                 busy = false
                 generation++
-                ballRoot?.alpha = 1f
                 pulse?.cancel()
                 icon.alpha = 1f
                 icon.setImageResource(R.drawable.ic_ball_error)
@@ -107,7 +105,6 @@ class RecruitFloatingBallController(
                 if (request != generation || !busy) return@post
                 handler.removeCallbacks(timeout)
                 busy = false
-                ballRoot?.alpha = 1f
                 pulse?.cancel()
                 icon.alpha = 1f
                 if (session?.active == false) {

@@ -118,12 +118,11 @@ class Function : Fragment() {
         binding.RecruitDebug.apply {
             Title.setText(R.string.recruit_debug_title)
             Value.setText(R.string.recruit_debug_subtitle)
-            Switch.isChecked = prefManager.recruitDebugEnabled.get()
+            Switch.isChecked = RecruitTrace.recordingEnabled
             binding.RecruitLog.root.visibility = if (Switch.isChecked) View.VISIBLE else View.GONE
             root.setOnClickListener { Switch.performClick() }
             Switch.setOnCheckedChangeListener { _, enabled ->
-                prefManager.recruitDebugEnabled.set(enabled)
-                if (!enabled) RecruitTrace.stopRecording()
+                RecruitTrace.recordingEnabled = enabled
                 binding.RecruitLog.root.visibility = if (enabled) View.VISIBLE else View.GONE
             }
         }

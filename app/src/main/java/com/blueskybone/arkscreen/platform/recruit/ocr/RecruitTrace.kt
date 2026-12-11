@@ -25,12 +25,18 @@ class RecruitTrace private constructor(private val id: Int, private val dir: Fil
         private var sequence = 0
         private var generation = 0
 
-        @Synchronized fun begin(cache: File, source: String): RecruitTrace {
+        var recordingEnabled: Boolean = false
+            @Synchronized get
+            @Synchronized set(value) {
+                if (field && !value) generation++
+                field = value
+            }
+
+        @Synchronized fun begin(cache: File, source: String): RecruitTrace? {
+            if (!recordingEnabled) return null
             val dir = File(File(cache, "recruit-traces"), session)
             return RecruitTrace(++sequence, dir).also { it.step(source) }
         }
-
-        @Synchronized fun stopRecording() { generation++ }
 
         fun cleanPreviousRuns(cache: File) {
             File(cache, "recruit-traces").listFiles()?.filter { it.name != session }?.forEach { it.deleteRecursively() }

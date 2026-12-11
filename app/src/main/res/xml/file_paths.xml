@@ -19,4 +19,5 @@
         name="operator_posters"
         path="operator_posters/" />
     <cache-path name="gacha_posters" path="gacha_posters/" />
+    <cache-path name="recruit_exports" path="recruit_exports/" />
 </paths>

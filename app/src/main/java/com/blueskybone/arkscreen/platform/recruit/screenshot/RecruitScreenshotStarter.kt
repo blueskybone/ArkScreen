@@ -27,9 +27,9 @@ class RecruitScreenshotStarter(
         onComplete: ((Boolean) -> Unit)? = null,
         autoSession: AutoRecruitSession? = null,
     ) {
-        val trace = if (settings.recruitDebugEnabled.get()) {
-            RecruitTrace.begin(context.cacheDir, if (source == ScreenshotStartSource.QuickTile) "快捷磁贴" else "悬浮球")
-        } else null
+        val trace = RecruitTrace.begin(
+            context.cacheDir, if (source == ScreenshotStartSource.QuickTile) "快捷磁贴" else "悬浮球"
+        )
         Timber.tag("RecruitCapture").i(
             "Recruit capture requested: source=%s sessionAvailable=%s",
             source,
